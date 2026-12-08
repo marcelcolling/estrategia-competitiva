@@ -522,3 +522,20 @@ textarea.campo:focus, input.campo:focus, select.campo:focus{ outline:none; borde
 .fz.fz-pol{ border:1.5px solid var(--linha); border-radius:100px; padding:0.35rem 0.9rem; font-size:0.84rem; font-weight:600; color:var(--azul); text-align:left; }
 .fz.fz-pol:hover{ transform:none; border-color:var(--azul); }
 .fz.fz-pol.ativa{ background:var(--azul); color:#fff; border-color:var(--azul); }
+
+/* ---------- Capítulo 2 ---------- */
+/* itens da ferramenta de estratégia: a cor diz se a resposta favorece (bom) ou prejudica (ruim) */
+.det-ops button.on[data-tom="bom"]{ background:var(--verde); border-color:var(--verde); color:#fff; }
+.det-ops button.on[data-tom="medio"]{ background:var(--amarelo); border-color:var(--amarelo); color:var(--azul-deep); }
+.det-ops button.on[data-tom="ruim"]{ background:var(--laranja); border-color:var(--laranja); color:#fff; }
+.diag-passo h5{ font-family:var(--display); color:var(--azul); font-size:1.05rem; }
+/* Figura 2-1: a linha do enfoque ocupa as duas colunas */
+.matriz.fig21 .mx-cel{ min-height:96px; }
+.mx-cel.enf{ border-style:dashed; }
+/* curva em U e variações (módulo 7) */
+.curva-u{ width:100%; max-width:520px; height:auto; display:block; margin:0.4rem 0 0.6rem; }
+.curva-u .eixo{ stroke:var(--ardosia); stroke-width:1.5; fill:none; }
+.curva-u .linha{ stroke:var(--azul); stroke-width:3; fill:none; stroke-linecap:round; }
+.curva-u text{ font-family:var(--body); font-size:11px; fill:var(--ardosia); }
+.curva-u .pt{ fill:var(--amarelo); stroke:var(--azul-deep); stroke-width:1.2; }
+.curva-u .pt-rot{ font-size:10.5px; fill:var(--azul-deep); font-weight:600; }

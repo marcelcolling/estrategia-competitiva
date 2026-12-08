@@ -5,7 +5,7 @@ Uso (na raiz do repositório):
     python ferramentas/montar.py
 
 Cada capítulo tem:
-  fontes/cap-NN/capitulo.json   título, subtítulo, páginas do livro, texto do índice
+  fontes/cap-NN/capitulo.json   id, rótulo, título, descrição e "scripts" (ferramenta do manual; padrão: diagnostico.js)
   fontes/cap-NN/NN-*.html       um arquivo por módulo, em ordem; cada um começa com
                                 <section class="modulo" id="m-..." data-n data-titulo data-tipo data-paginas data-grupo data-desc>
 O script injeta o cabeçalho de cada módulo (a partir dos atributos) e grava capitulos/cap-NN.html.
@@ -62,8 +62,7 @@ MODELO = """<!DOCTYPE html>
   </main>
 </div>
 <script src="../assets/js/guia.js?v={versao}"></script>
-<script src="../assets/js/diagnostico.js?v={versao}"></script>
-</body>
+{scripts}</body>
 </html>
 """
 
@@ -94,7 +93,8 @@ def montar(pasta):
     pagina = MODELO.format(
         titulo_aba=html.escape(meta["titulo_aba"]), descricao=html.escape(meta["descricao"]), versao=versao,
         cap=meta["id"], rotulo=html.escape(meta["rotulo"]), titulo=html.escape(meta["titulo"]),
-        indice=indice, modulos="\n".join(partes))
+        indice=indice, modulos="\n".join(partes),
+        scripts="".join(f'<script src="../assets/js/{s}?v={versao}"></script>\n' for s in meta.get("scripts", ["diagnostico.js"])))
     SAIDA.mkdir(exist_ok=True)
     destino = SAIDA / (pasta.name + ".html")
     destino.write_text(pagina, encoding="utf-8")

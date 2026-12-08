@@ -449,6 +449,46 @@
             vd.textContent = razao <= lim ? 'Para o motorista com carro flex, o etanol compensa: ele está abaixo do teto imposto pela gasolina.' :
               'O etanol passou do teto: o motorista com carro flex tende a migrar para a gasolina, o substituto.';
           }
+        } else if (tipo === 'piso') {
+          // três concorrentes com custos diferentes; a pressão dos compradores empurra o preço para baixo
+          var cs = [v('c1'), v('c2'), v('c3')], press = v('press'), p0 = 120;
+          ['c1', 'c2', 'c3'].forEach(function (k, i) { out(k, fmt(cs[i])); });
+          out('press', fmt(press) + '%');
+          var ord = cs.slice().sort(function (a, b) { return a - b; });
+          var piso2 = ord[1];                                   // custo do 2º mais eficiente
+          var preco = p0 - (press / 100) * (p0 - piso2);
+          out('preco', fmt(preco, 1));
+          var nomes = ['Líder em custo', 'Concorrente B', 'Concorrente C'];
+          ['c1', 'c2', 'c3'].forEach(function (k, i) {
+            var mg = preco - cs[i];
+            out('m_' + k, mg < 0 ? 'prejuízo (' + fmt(mg, 1) + ')' : fmt(mg, 1));
+            var bar = $('[data-barra="m_' + k + '"]', w);
+            if (bar) { bar.style.width = Math.max(0, Math.min(100, mg / 0.6)) + '%'; }
+          });
+          var vp = $('[data-out="vered"]', w);
+          if (vp) {
+            var lider = cs[0] <= ord[0];
+            vp.className = 'veredito ' + (lider ? 'bom' : 'ruim');
+            vp.textContent = !lider ? 'Ajuste os custos: o "líder em custo" precisa ter o menor custo dos três.' :
+              (press >= 95 ? 'Pressão máxima: o preço chegou ao custo do segundo mais eficiente. Ele empata, o terceiro tem prejuízo, e o líder em custo ainda ganha ' + fmt(piso2 - cs[0], 1) + ' por unidade. É o argumento da p. 36.' :
+                'Com mais pressão dos compradores, o preço cai até o custo do segundo mais eficiente (' + fmt(piso2) + '), e não abaixo disso. O líder em custo é o último a deixar de lucrar.');
+          }
+        } else if (tipo === 'premio') {
+          // o líder em custo tem custo 100 e preço 110; o diferenciado tem custo maior e cobra um prêmio
+          var cd = v('cd'), pr = v('pr'), pl = 110, cl = 100;
+          out('cd', fmt(cd)); out('pr', fmt(pr) + '%');
+          var pd = pl * (1 + pr / 100), md = pd - cd, ml = pl - cl;
+          var precisa = 100 * ((cd + ml) / pl - 1);
+          out('pd', fmt(pd, 1)); out('md', fmt(md, 1)); out('ml', fmt(ml, 1)); out('precisa', fmt(Math.max(0, precisa), 1) + '%');
+          var bd = $('[data-barra="md"]', w), bl = $('[data-barra="ml"]', w);
+          if (bd) bd.style.width = Math.max(0, Math.min(100, md * 2.5)) + '%';
+          if (bl) bl.style.width = Math.max(0, Math.min(100, ml * 2.5)) + '%';
+          var vr = $('[data-out="vered"]', w);
+          if (vr) {
+            vr.className = 'veredito ' + (md >= ml ? 'bom' : 'ruim');
+            vr.textContent = md >= ml ? 'O prêmio que os clientes aceitam cobre a diferença de custo: a diferenciação compensa.' :
+              'A diferença de custo ficou grande demais para o prêmio que os clientes aceitam. Seria preciso um prêmio de ' + fmt(Math.max(0, precisa), 1) + '% para empatar a margem do líder em custo: é o primeiro risco da diferenciação (p. 46).';
+          }
         } else if (tipo === 'dissuasor') {
           var p = v('preco'), pd = v('pdiss');
           out('preco', fmt(p)); out('pdiss', fmt(pd));
@@ -511,6 +551,8 @@
     });
     var diags = EC.ler('diagnosticos', null), d = $('[data-hub-diag]');
     if (d) d.textContent = diags && diags.lista && diags.lista.length ? (diags.lista.length + (diags.lista.length > 1 ? ' diagnósticos salvos' : ' diagnóstico salvo')) : 'Nenhum diagnóstico salvo ainda';
+    var estr = EC.ler('estrategias', null), e = $('[data-hub-estr]');
+    if (e) e.textContent = estr && estr.lista && estr.lista.length ? (estr.lista.length + (estr.lista.length > 1 ? ' análises de estratégia salvas' : ' análise de estratégia salva')) : 'Nenhuma análise de estratégia salva ainda';
   }
 
   document.addEventListener('DOMContentLoaded', function () {

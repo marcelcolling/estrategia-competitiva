@@ -1,8 +1,11 @@
 {
   "id": "cap01",
-  "versao": "1",
+  "versao": "2",
   "rotulo": "Capítulo 1",
   "titulo": "A análise estrutural das indústrias",
   "titulo_aba": "Cap. 1 · A análise estrutural das indústrias · Guia de leitura de Estratégia Competitiva",
-  "descricao": "Guia de leitura do Capítulo 1 de Competitive Strategy (Michael E. Porter, 1980): as cinco forças explicadas, exemplos atuais de empresas de vários portes, atualizações do conceito e um manual para diagnosticar uma indústria."
+  "descricao": "Guia de leitura do Capítulo 1 de Competitive Strategy (Michael E. Porter, 1980): as cinco forças explicadas, exemplos atuais de empresas de vários portes, atualizações do conceito e um manual para diagnosticar uma indústria.",
+  "scripts": [
+    "diagnostico.js"
+  ]
 }

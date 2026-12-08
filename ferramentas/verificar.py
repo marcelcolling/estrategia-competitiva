@@ -24,6 +24,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 PORTA_SITE, PORTA_CDP = 8775, 9343
 CAP = "/capitulos/cap-01.html"
+CAP2 = "/capitulos/cap-02.html"
 
 # (nome, página, alvo (id), largura, altura)
 CAPTURAS = [
@@ -52,6 +53,18 @@ CAPTURAS = [
     ("m-c1-calc", CAP, "rv-fixos", 520, 2000),
     ("m-c1-matriz", CAP, "r-matriz", 520, 1500),
     ("m-c1-manual", CAP, "m-manual", 520, 2400),
+    ("c2-indice", CAP2, "", 1366, 1500),
+    ("c2-figura", CAP2, "t-figura", 1366, 1300),
+    ("c2-custo-piso", CAP2, "c-forcas", 1366, 1900),
+    ("c2-enfoque", CAP2, "e-exemplos", 1366, 1300),
+    ("c2-meio-curva", CAP2, "mt-curva", 1366, 1400),
+    ("c2-riscos-premio", CAP2, "rs-dif", 1366, 1700),
+    ("c2-atualizacoes", CAP2, "a-debate", 1366, 1400),
+    ("c2-casos", CAP2, "m-casos", 1366, 1600),
+    ("c2-manual", CAP2, "m-manual", 1366, 1700),
+    ("m-c2-indice", CAP2, "", 520, 2400),
+    ("m-c2-curva", CAP2, "mt-curva", 520, 1600),
+    ("m-c2-manual", CAP2, "m-manual", 520, 2400),
 ]
 
 
@@ -151,13 +164,13 @@ class WS:
         return r.get("result", {}).get("value")
 
 
-def abrir(ws, base, pagina, w=1366, h=1200, limpar=False):
+def abrir(ws, base, pagina, w=1366, h=1200, limpar=False, tentativa=1):
     ws.cmd("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=w < 700)
     marca = str(random.randint(1, 10 ** 9))
     ws.cmd("Page.navigate", url=base + pagina.replace("#", "?x=" + marca + "#") if "#" in pagina else base + pagina + "?x=" + marca)
     # Pronta = o guia terminou de montar a página (atributo data-ec-pronto) (não espera o "load" completo: as fontes vêm do Google Fonts
     # e, com a rede lenta, o load pode demorar ou não chegar). As fontes ganham até 5 s extras.
-    for k in range(240):
+    for k in range(160):
         try:
             v = ws.js("JSON.stringify([location.search.indexOf('" + marca + "')>=0, document.readyState, document.fonts.status, document.documentElement.hasAttribute('data-ec-pronto')])")
             v = json.loads(v) if isinstance(v, str) and v.startswith("[") else [False]
@@ -170,6 +183,11 @@ def abrir(ws, base, pagina, w=1366, h=1200, limpar=False):
                 time.sleep(0.25)
             break
         time.sleep(0.25)
+    else:
+        # raro: a página fica presa em "loading" (rede ou OneDrive lentos); tenta de novo uma vez
+        print("  aviso: página não ficou pronta em 40 s:", pagina, v, "(tentativa %d)" % tentativa)
+        if tentativa < 2:
+            return abrir(ws, base, pagina, w, h, limpar, tentativa + 1)
     if limpar:
         ws.js("localStorage.clear()")
         return abrir(ws, base, pagina, w, h)
@@ -370,13 +388,122 @@ def t_largura(ws, base):
     return all(res)
 
 
+# ---------------- Capítulo 2 ----------------
+def ir(ws, h, t=0.4):
+    ws.js("location.hash='" + h + "'")
+    time.sleep(t)
+
+
+@teste("cap. 2: índice e navegação lateral com 12 módulos")
+def t2_indice(ws, base):
+    abrir(ws, base, CAP2)
+    return ws.js("document.querySelectorAll('#indice-cards li').length===12 && document.querySelectorAll('.nav-mod').length===12 && !!window.ESTR && !window.DIAG")
+
+
+@teste("cap. 2: Figura 2-1 abre o quadrante do enfoque")
+def t2_figura(ws, base):
+    ir(ws, "m-tres")
+    ws.js("document.querySelector('.mx-cel[data-q=\"enfcusto\"]').click()")
+    return ws.js("/enfoque/i.test(document.querySelector('#m-tres .matriz-painel').textContent)")
+
+
+@teste("cap. 2: questão e classificador funcionam e salvam em cap02")
+def t2_quiz(ws, base):
+    ir(ws, "m-diferenciacao")
+    ws.js("document.querySelector('.quiz[data-id=\"q4-1\"] li[data-ok] button').click()")
+    ws.js("document.querySelector('.classif[data-id=\"c4-forma\"] .cl-item button')&&document.querySelector('.classif[data-id=\"c4-forma\"] .cl-item button').click()")
+    time.sleep(0.5)
+    return ws.js("(function(){var e=JSON.parse(localStorage.getItem('ec_v1::cap02')||'{}');return !!e.quiz&&e.quiz['q4-1']!=null&&!!e.classif})()")
+
+
+@teste("cap. 2: simulador do piso de preço (p. 36)")
+def t2_piso(ws, base):
+    ir(ws, "c-forcas")
+    return ws.js("(function(){var w=document.querySelector('[data-widget=\"piso\"]'),p=w.querySelector('[name=\"press\"]');p.value='100';p.dispatchEvent(new Event('input'));"
+                 "return w.querySelector('[data-out=\"preco\"]').textContent==='88,0'&&w.querySelector('[data-out=\"m_c1\"]').textContent==='18,0'&&/prejuízo/.test(w.querySelector('[data-out=\"m_c3\"]').textContent)})()")
+
+
+@teste("cap. 2: simulador do prêmio de preço (p. 46)")
+def t2_premio(ws, base):
+    ir(ws, "rs-dif")
+    a = ws.js("/compensa/.test(document.querySelector('[data-widget=\"premio\"] [data-out=\"vered\"]').textContent)")
+    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"premio\"]'),c=w.querySelector('[name=\"cd\"]'),r=w.querySelector('[name=\"pr\"]');c.value='150';r.value='10';c.dispatchEvent(new Event('input'));r.dispatchEvent(new Event('input'));"
+              "return /grande demais/.test(w.querySelector('[data-out=\"vered\"]').textContent)&&w.querySelector('[data-out=\"precisa\"]').textContent==='45,5%'})()")
+    return a and b
+
+
+@teste("cap. 2: curva em U troca de indústria")
+def t2_curva(ws, base):
+    ir(ws, "mt-curva")
+    ws.js("document.querySelector('#m-meio .fz-pol[data-f=\"motores\"]').click()")
+    a = ws.js("(function(){var p=document.querySelector('#m-meio .forcas-painel');return !!p.querySelector('svg.curva-u')&&/Franklin/.test(p.textContent)})()")
+    ws.js("document.querySelector('#m-meio .fz-pol[data-f=\"commodity\"]').click()")
+    b = ws.js("/commodities/i.test(document.querySelector('#m-meio .forcas-painel').textContent)")
+    return a and b
+
+
+@teste("cap. 2: manual carrega o exemplo, sugere enfoque na diferenciação e gera relatório")
+def t2_estr(ws, base):
+    ir(ws, "m-manual")
+    ws.js("document.querySelector('[data-acao=\"exemplo\"]').click()")
+    time.sleep(0.3)
+    ok1 = ws.js("(function(){var s=ESTR.sugestao();return !!s&&s.estr==='enf-dif'})()")
+    ws.js("document.querySelector('#estrat button[data-ir=\"9\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var r=document.querySelector('#estrat .relatorio');return !!r&&/Padaria Bom Grão/.test(r.textContent)&&/Enfoque/.test(r.textContent)})()")
+    ok3 = ws.js("/^#/.test(ESTR.relatorioTexto()) && /Padaria/.test(ESTR.relatorioTexto())")
+    if ok1 is True and ok2 is True and ok3 is True:
+        return True
+    return [ok1, ok2, ok3, ws.js("JSON.stringify(ESTR.sugestao())")]
+
+
+@teste("cap. 2: importa forças do diagnóstico do cap. 1 e escapa o texto")
+def t2_importar(ws, base):
+    ws.js("window.prompt=function(){return 'Importada'}; document.querySelector('[data-acao=\"novo\"]').click()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('#estrat button[data-ir=\"0\"]').click()")
+    time.sleep(0.3)
+    ok1 = ws.js("(function(){var s=document.querySelector('#e-imp');if(!s)return 'sem select';var o=[].filter.call(s.options,function(o){return /Padaria/.test(o.textContent)})[0];s.value=o.value;"
+                "document.querySelector('[data-acao=\"importar\"]').click();var bd=JSON.parse(localStorage.getItem('ec_v1::estrategias'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;"
+                "return d.forcas.ent==='alta'&&d.forcas.riv==='alta'&&bd.lista.length===3})()")
+    time.sleep(0.3)
+    ws.js("(function(){var s=document.querySelector('#e-imp');var o=[].filter.call(s.options,function(o){return /Teste/.test(o.textContent)})[0];s.value=o.value;document.querySelector('[data-acao=\"importar\"]').click()})()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('#estrat button[data-ir=\"9\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var r=document.querySelector('#estrat .relatorio');return !window.__xss&&r.querySelector('img')===null&&/Baixa|baixa/.test(r.textContent)})()")
+    if ok1 is True and ok2 is True:
+        return True
+    return [ok1, ok2]
+
+
+@teste("cap. 2: página inicial mostra o progresso do cap. 2 e as análises")
+def t2_hub(ws, base):
+    abrir(ws, base, CAP2)
+    ir(ws, "m-mapa")
+    ws.js("document.querySelector('[data-concluir=\"m-mapa\"]').click()")
+    time.sleep(0.4)
+    abrir(ws, base, "/index.html")
+    return ws.js("/1 de 12/.test(document.querySelector('[data-hub-cap=\"cap02\"] [data-hub-txt]').textContent) && /3 análises de estratégia/.test(document.querySelector('[data-hub-estr]').textContent) && !!document.querySelector('a.cap.ativo[href=\"capitulos/cap-02.html\"]')")
+
+
+@teste("cap. 2: sem rolagem horizontal em 520px")
+def t2_largura(ws, base):
+    abrir(ws, base, CAP2, 520, 1600)
+    res = []
+    for h in ["", "m-tres", "m-custo", "m-diferenciacao", "m-enfoque", "m-requisitos", "m-meio", "m-riscos", "m-atualizacoes", "m-casos", "m-manual", "m-consulta"]:
+        ir(ws, h)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    return all(res) or res
+
+
 def main():
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     capturar = modo in ("capturas", "so-capturas")
     site = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA_SITE), "--bind", "127.0.0.1"],
                             cwd=RAIZ, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # Aquece o servidor: na pasta do OneDrive, o 1º acesso a um arquivo recém-gravado pode levar ~20 s
-    for arq in ("index.html", CAP.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js"):
+    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js"):
         for _ in range(3):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{PORTA_SITE}/{arq}", timeout=90).read()
