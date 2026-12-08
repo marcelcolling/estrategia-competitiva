@@ -27,6 +27,9 @@ PORTA_SITE, PORTA_CDP = 8775, 9343
 CAP = "/capitulos/cap-01.html"
 CAP2 = "/capitulos/cap-02.html"
 CAP3 = "/capitulos/cap-03.html"
+CAP4 = "/capitulos/cap-04.html"
+TIPOS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon"}
 
 # (nome, página, alvo (id), largura, altura)
 CAPTURAS = [
@@ -84,6 +87,20 @@ CAPTURAS = [
     ("m-c3-crescimento", CAP3, "ca-crescimento", 520, 2600),
     ("m-c3-retaliacao", CAP3, "cb-paralisado", 520, 2600),
     ("m-c3-manual", CAP3, "m-manual", 520, 2400),
+    ("c4-indice", CAP4, "", 1366, 1500),
+    ("c4-formas", CAP4, "si-formas", 1366, 1400),
+    ("c4-funcoes", CAP4, "an-funcoes", 1366, 1300),
+    ("c4-credibilidade", CAP4, "bl-simulador", 1366, 2000),
+    ("c4-acoes", CAP4, "ac-implem", 1366, 1300),
+    ("c4-cruzado", CAP4, "cz-simulador", 1366, 2100),
+    ("c4-historia", CAP4, "hs-historia", 1366, 1500),
+    ("c4-atualizacoes", CAP4, "at4-lei", 1366, 1400),
+    ("c4-casos", CAP4, "m-casos", 1366, 1600),
+    ("c4-manual", CAP4, "m-manual", 1366, 1700),
+    ("m-c4-indice", CAP4, "", 520, 2400),
+    ("m-c4-credibilidade", CAP4, "bl-simulador", 520, 2600),
+    ("m-c4-cruzado", CAP4, "cz-simulador", 520, 2800),
+    ("m-c4-manual", CAP4, "m-manual", 520, 2400),
 ]
 
 
@@ -105,6 +122,8 @@ class WS:
             resp += self.s.recv(4096)
         self.buf = resp.split(b"\r\n\r\n", 1)[1]
         self.n = 0
+        self.n_fetch = 10 ** 9  # ids próprios das respostas do Fetch, para não confundir com os comandos
+        self.servido = None
         self.excecoes = []
 
     def _ler(self, n):
@@ -137,7 +156,29 @@ class WS:
                 n = struct.unpack(">Q", self._ler(8))[0]
             partes += self._ler(n)
             if b1 & 0x80:
-                return json.loads(partes)
+                m = json.loads(partes)
+                if m.get("method") == "Fetch.requestPaused":
+                    self._servir(m["params"])
+                    partes = b""
+                    continue
+                return m
+
+    def _servir(self, p):
+        """Entrega ao Edge, pelo CDP, um arquivo da cópia servida. O http.server às vezes parava de enviar um HTML
+        num múltiplo de 64 KB e a página ficava presa em "loading"; assim o socket do servidor fica fora do caminho."""
+        self.n_fetch += 1
+        caminho = p["request"]["url"].split("://", 1)[1].split("/", 1)[1].split("?")[0].split("#")[0]
+        arq = (self.servido / urllib.request.url2pathname(caminho or "index.html"))
+        if arq.is_dir():
+            arq = arq / "index.html"
+        params = {"requestId": p["requestId"]}
+        if arq.is_file():
+            tipo = TIPOS.get(arq.suffix.lower(), "application/octet-stream")
+            params.update(responseCode=200, body=base64.b64encode(arq.read_bytes()).decode(),
+                          responseHeaders=[{"name": "Content-Type", "value": tipo}, {"name": "Cache-Control", "value": "no-store"}])
+        else:
+            params.update(responseCode=404, body="", responseHeaders=[{"name": "Content-Type", "value": "text/plain"}])
+        self.enviar({"id": self.n_fetch, "method": "Fetch.fulfillRequest", "params": params})
 
     def cmd(self, metodo, **params):
         self.n += 1
@@ -205,6 +246,11 @@ def abrir(ws, base, pagina, w=1366, h=1200, limpar=False, tentativa=1):
     else:
         # raro: a página fica presa em "loading" (rede ou OneDrive lentos); tenta de novo uma vez
         print("  aviso: página não ficou pronta em 40 s:", pagina, v, "(tentativa %d)" % tentativa)
+        try:
+            print("    recursos:", ws.js("JSON.stringify(performance.getEntriesByType('resource').map(function(e){return e.name.split('/').pop().slice(0,40)+' '+Math.round(e.duration)+'ms'}))"),
+                  "| html:", ws.js("document.documentElement.outerHTML.length"))
+        except RuntimeError:
+            pass
         if tentativa < 2:
             return abrir(ws, base, pagina, w, h, limpar, tentativa + 1)
     if limpar:
@@ -675,6 +721,149 @@ def t3_largura(ws, base):
     return all(res) or res
 
 
+# ---------------- Capítulo 4 ----------------
+@teste("cap. 4: índice e navegação lateral com 12 módulos")
+def t4_indice(ws, base):
+    abrir(ws, base, CAP4)
+    return ws.js("document.querySelectorAll('#indice-cards li').length===12 && document.querySelectorAll('.nav-mod').length===12 && !!window.SIN && !window.CONC")
+
+
+@teste("cap. 4: explorador das onze formas de sinal")
+def t4_formas(ws, base):
+    ir(ws, "si-formas")
+    n = ws.js("document.querySelectorAll('#m-conceito .forcas-bloco .fz').length")
+    ws.js("document.querySelector('#m-conceito .fz[data-f=\"sf-cruzado\"]').click()")
+    ok = ws.js("/Contra-ataque cruzado/.test(document.querySelector('#m-conceito .forcas-painel').textContent)")
+    return (n == 11 and ok is True) or [n, ok]
+
+
+@teste("cap. 4: questão e classificador funcionam e salvam em cap04")
+def t4_quiz(ws, base):
+    ir(ws, "m-anuncios")
+    ws.js("document.querySelector('.quiz[data-id=\"q3-1\"] li[data-ok] button').click()")
+    ws.js("document.querySelector('.classif[data-id=\"c3-funcao\"] .cl-item button').click()")
+    time.sleep(0.5)
+    return ws.js("(function(){var e=JSON.parse(localStorage.getItem('ec_v1::cap04')||'{}');return !!e.quiz&&e.quiz['q3-1']!=null&&!!e.classif&&!!e.classif['c3-funcao']})()")
+
+
+@teste("cap. 4: simulador de credibilidade do anúncio (pp. 79–80)")
+def t4_credibilidade(ws, base):
+    ir(ws, "bl-simulador")
+    w = "document.querySelector('[data-widget=\"credibilidade\"]')"
+    def cen(rx):
+        return "[].filter.call(" + w + ".querySelectorAll('.w-cen'),function(x){return " + rx + ".test(x.textContent)})[0].click();"
+    def o(k):
+        return "w.querySelector('[data-out=\"" + k + "\"]').textContent"
+    a = ws.js("(function(){var w=" + w + ";return " + o("ev") + "==='R$ 0,5 mi'&&" + o("lim") + "==='57%'&&/Vale seguir/.test(" + o("vered") + ")})()")
+    b = ws.js("(function(){var w=" + w + ";" + cen("/investidores/") + "return " + o("ev") + "==='−R$ 0,9 mi'&&/Melhor adiar/.test(" + o("vered") + ")})()")
+    c = ws.js("(function(){var w=" + w + ";" + cen("/fôlego/") + "return " + o("ev") + "==='R$ 1,2 mi'&&/Vale seguir/.test(" + o("vered") + ")})()")
+    d = ws.js("(function(){var w=" + w + ";" + cen("/cresce pouco/") + "return " + o("ev") + "==='−R$ 0,1 mi'&&" + o("lim") + "==='29%'&&/Melhor adiar/.test(" + o("vered") + ")})()")
+    return (a is True and b is True and c is True and d is True) or [a, b, c, d]
+
+
+@teste("cap. 4: simulador do contra-ataque cruzado (pp. 84–85)")
+def t4_cruzado(ws, base):
+    ir(ws, "cz-simulador")
+    w = "document.querySelector('[data-widget=\"cruzado\"]')"
+    def cen(rx):
+        return "[].filter.call(" + w + ".querySelectorAll('.w-cen'),function(x){return " + rx + ".test(x.textContent)})[0].click();"
+    def o(k):
+        return "w.querySelector('[data-out=\"" + k + "\"]').textContent"
+    a = ws.js("(function(){var w=" + w + ";return " + o("cs") + "==='R$ 0,4 mi'&&" + o("am") + "==='R$ 5,5 mi'&&" + o("an") + "==='R$ 1,5 mi'&&" + o("dano") + "==='R$ 1,5 mi'&&/deixou de compensar/.test(" + o("vered") + ")})()")
+    b = ws.js("(function(){var w=" + w + ";" + cen("/mercado menor/") + "return " + o("dano") + "==='R$ 0,6 mi'&&/aviso/.test(" + o("vered") + ")})()")
+    c = ws.js("(function(){var w=" + w + ";" + cen("/parecidas/") + "return " + o("cs") + "==='R$ 3,0 mi'&&/sai cara/.test(" + o("vered") + ")})()")
+    d = ws.js("(function(){var w=" + w + ";" + cen("/Sem presença/") + "return /não tem onde revidar/.test(" + o("vered") + ")})()")
+    return (a is True and b is True and c is True and d is True) or [a, b, c, d]
+
+
+@teste("cap. 4: manual carrega o exemplo, monta o mapa e gera relatório")
+def t4_manual(ws, base):
+    ir(ws, "m-manual")
+    ws.js("document.querySelector('#sinais [data-acao=\"exemplo\"]').click()")
+    time.sleep(0.3)
+    ok1 = ws.js("(function(){var m=SIN.mapa();return m.length===3&&m[0].quad==='real'&&m[1].quad==='ruido'&&m[2].quad==='blefe'&&m[0].cred===0.75&&m[0].agr===0.375&&m[2].agr===0.75})()")
+    ws.js("document.querySelector('#sinais button[data-ir=\"5\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var k=document.querySelector('#sinais [data-mapa]');return !!k&&k.querySelectorAll('.sm-real li').length===1&&k.querySelectorAll('.sm-blefe li').length===1&&k.querySelectorAll('.sm-ruido li').length===1&&k.querySelectorAll('.sm-seria li').length===0})()")
+    ws.js("document.querySelector('#sinais button[data-ir=\"8\"]').click()")
+    time.sleep(0.3)
+    ok3 = ws.js("(function(){var r=document.querySelector('#sinais .relatorio');return !!r&&/Seção de padaria/.test(r.textContent)&&/Sinais registrados/.test(r.textContent)&&/Marca de combate/.test(r.textContent)&&/Possível blefe ou aviso/.test(r.textContent)})()")
+    ok4 = ws.js("/^# Leitura de sinais/.test(SIN.relatorioTexto()) && /\\| Sinal \\|/.test(SIN.relatorioTexto())")
+    if ok1 is True and ok2 is True and ok3 is True and ok4 is True:
+        return True
+    return [ok1, ok2, ok3, ok4]
+
+
+@teste("cap. 4: registro aceita sinal novo, escapa o texto e remove")
+def t4_registro(ws, base):
+    ws.js("document.querySelector('#sinais button[data-ir=\"2\"]').click()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('#sinais [data-acao=\"add-sinal\"]').click()")
+    time.sleep(0.3)
+    ws.js("(function(){var ins=document.querySelectorAll('#sinais .sin-linha .det-t > input');var i=ins[ins.length-1];i.value='<img src=x onerror=\"window.__xss4=1\">Processo novo';i.dispatchEvent(new Event('input',{bubbles:true}));"
+          "var n=ins.length-1,s=document.querySelector('#k-st'+n);s.value='judicial';s.dispatchEvent(new Event('change',{bubbles:true}))})()")
+    time.sleep(0.6)
+    ok1 = ws.js("(function(){var bd=JSON.parse(localStorage.getItem('ec_v1::sinais'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;var s=d.sinais[3];return d.sinais.length===4&&/Processo novo/.test(s.nome)&&s.tipo==='judicial'})()")
+    ws.js("document.querySelector('#sinais button[data-ir=\"8\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var r=document.querySelector('#sinais .relatorio');return !window.__xss4&&r.querySelector('img')===null&&/Processo novo/.test(r.textContent)&&/Ação judicial/.test(r.textContent)})()")
+    ws.js("document.querySelector('#sinais button[data-ir=\"2\"]').click()")
+    time.sleep(0.3)
+    ws.js("(function(){var d=document.querySelectorAll('#sinais [data-acao=\"del-sinal\"]');d[d.length-1].click()})()")
+    time.sleep(0.3)
+    ok3 = ws.js("SIN.mapa().length===3 && document.querySelectorAll('#sinais .sin-linha').length===3")
+    if ok1 is True and ok2 is True and ok3 is True:
+        return True
+    return [ok1, ok2, ok3]
+
+
+@teste("cap. 4: importa a linha de base da análise do cap. 3")
+def t4_importar(ws, base):
+    ws.js("window.prompt=function(){return 'Leitura importada'}; document.querySelector('#sinais [data-acao=\"novo\"]').click()")
+    time.sleep(0.3)
+    ok = ws.js("(function(){var s=document.querySelector('#k-imp');if(!s)return 'sem select';var o=[].filter.call(s.options,function(o){return /Seção de padaria/.test(o.textContent)})[0];if(!o)return 'sem análise do cap. 3';s.value=o.value;"
+               "document.querySelector('#sinais [data-acao=\"importar\"]').click();var bd=JSON.parse(localStorage.getItem('ec_v1::sinais'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;"
+               "return d.origem===o.value&&/Padaria/.test(d.empresa)&&/Seção de padaria/.test(d.concorrente)&&/pão francês/.test(d.base.botoes)&&/encomendas/.test(d.base.movimentos)&&/^Não/.test(d.base.satisfeito)})()")
+    return ok
+
+
+@teste("cap. 4: impressão do relatório mostra só o relatório")
+def t4_imprimir(ws, base):
+    ws.js("document.querySelector('#sinais button[data-ir=\"8\"]').click()")
+    time.sleep(0.3)
+    ws.cmd("Emulation.setEmulatedMedia", media="print")
+    ws.js("document.body.classList.add('imprimir-relatorio')")
+    ok = ws.js("(function(){var rel=document.querySelector('#sinais .relatorio'),lead=document.querySelector('#m-manual .lead'),bar=document.querySelector('#sinais .diag-barra'),cab=document.querySelector('#sinais .dp-cab');"
+               "return !!rel&&rel.offsetHeight>100&&lead.offsetHeight===0&&bar.offsetHeight===0&&cab.offsetHeight===0})()")
+    ws.js("document.body.classList.remove('imprimir-relatorio')")
+    ws.cmd("Emulation.setEmulatedMedia", media="")
+    return ok
+
+
+@teste("cap. 4: página inicial mostra o progresso do cap. 4 e as leituras")
+def t4_hub(ws, base):
+    abrir(ws, base, CAP4)
+    ir(ws, "m-mapa")
+    ws.js("document.querySelector('[data-concluir=\"m-mapa\"]').click()")
+    time.sleep(0.4)
+    abrir(ws, base, "/index.html")
+    return ws.js("/1 de 12/.test(document.querySelector('[data-hub-cap=\"cap04\"] [data-hub-txt]').textContent) && /leituras de sinais/.test(document.querySelector('[data-hub-sin]').textContent) && !!document.querySelector('a.cap.ativo[href=\"capitulos/cap-04.html\"]')")
+
+
+@teste("cap. 4: sem rolagem horizontal em 520px")
+def t4_largura(ws, base):
+    abrir(ws, base, CAP4, 520, 1600)
+    res = []
+    for h in ["", "m-conceito", "m-anuncios", "m-blefe", "m-comentarios", "m-acoes", "m-cruzado", "m-historia", "m-atualizacoes", "m-casos", "m-manual", "m-consulta"]:
+        ir(ws, h)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    for passo in (2, 3, 5, 8):
+        ws.js("document.querySelector('#sinais button[data-ir=\"%d\"]').click()" % passo)
+        time.sleep(0.3)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    return all(res) or res
+
+
 def main():
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     capturar = modo in ("capturas", "so-capturas")
@@ -687,7 +876,7 @@ def main():
     site = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA_SITE), "--bind", "127.0.0.1"],
                             cwd=servido, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # Aquece o servidor
-    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), CAP3.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js", "assets/js/concorrentes.js"):
+    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), CAP3.lstrip("/"), CAP4.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js", "assets/js/concorrentes.js", "assets/js/sinais.js"):
         for _ in range(3):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{PORTA_SITE}/{arq}", timeout=90).read()
@@ -712,6 +901,8 @@ def main():
             except Exception:
                 time.sleep(0.5)
         ws = WS(alvo["webSocketDebuggerUrl"])
+        ws.servido = servido
+        ws.cmd("Fetch.enable", patterns=[{"urlPattern": f"http://127.0.0.1:{PORTA_SITE}/*", "requestStage": "Request"}])
         ws.cmd("Page.enable")
         ws.cmd("Runtime.enable")
         ws.cmd("Page.bringToFront")
@@ -772,6 +963,20 @@ def main():
                 for passo, nome in ((1, "metas"), (7, "matriz"), (10, "relatorio")):
                     ws.js("document.querySelector('#concorr .diag-passos button[data-ir=\"%d\"]').click();"
                           "window.scrollTo(0, document.getElementById('concorr').getBoundingClientRect().top + scrollY - 70)" % passo)
+                    time.sleep(0.6)
+                    png = ws.captura(w, h)
+                    (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))
+            # leitura de sinais preenchida com o exemplo: registro, mapa e relatório
+            for w, h, pre in ((1366, 1900, "c4-sin"), (520, 2600, "m-c4-sin")):
+                abrir(ws, base, CAP4, w, h)
+                ws.js("EC.abrir('m-manual')")
+                time.sleep(0.4)
+                if not ws.js("[].some.call(document.querySelectorAll('#sin-sel option'),function(o){return /Seção de padaria/.test(o.textContent)})"):
+                    ws.js("document.querySelector('#sinais [data-acao=\"exemplo\"]').click()")
+                    time.sleep(0.4)
+                for passo, nome in ((2, "registro"), (5, "mapa"), (8, "relatorio")):
+                    ws.js("document.querySelector('#sinais .diag-passos button[data-ir=\"%d\"]').click();"
+                          "window.scrollTo(0, document.getElementById('sinais').getBoundingClientRect().top + scrollY - 70)" % passo)
                     time.sleep(0.6)
                     png = ws.captura(w, h)
                     (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))

@@ -512,7 +512,7 @@ textarea.campo:focus, input.campo:focus, select.campo:focus{ outline:none; borde
   .topo, .lateral, .mod-nav, .mod-fim-acoes, .diag-barra, .diag-passos, .dp-rodape, .aviso{ display:none !important; }
   .pagina{ display:block; }
   body.imprimir-relatorio .conteudo-in > *:not(#m-manual){ display:none !important; }
-  body.imprimir-relatorio #m-manual > *:not(#diag):not(#estrat):not(#concorr){ display:none !important; }
+  body.imprimir-relatorio #m-manual > *:not(#diag):not(#estrat):not(#concorr):not(#sinais){ display:none !important; }
   body.imprimir-relatorio .dp-cab, body.imprimir-relatorio .dp-corpo > *:not(.relatorio-area){ display:none !important; }
   body.imprimir-relatorio .diag-passo{ border:0 !important; }
   body.imprimir-relatorio .relatorio-area{ display:block !important; }
@@ -647,3 +647,30 @@ details.w-conta p, details.w-conta li{ font-size:0.88rem !important; }
 .def-del{ background:none; border:0; padding:0; color:var(--laranja-ink); font-size:0.78rem; text-decoration:underline; cursor:pointer; font-family:inherit; }
 .def-rank{ margin:0.4rem 0 0.6rem; padding-left:1.4rem; }
 .def-rank li{ margin:0.3rem 0; }
+
+/* ================= Capítulo 4 ================= */
+/* Manual: registro de sinais */
+.sin-campos{ display:grid; grid-template-columns:150px minmax(0,1fr) minmax(0,1fr); gap:0.5rem; margin-top:0.5rem; }
+.sin-campos label{ display:block; font-size:0.74rem; font-weight:700; color:var(--ardosia); margin-bottom:0.2rem; }
+.sin-campos .campo{ width:100%; }
+.sin-linha .det-t > input{ font-weight:600; }
+@media (max-width: 760px){ .sin-campos{ grid-template-columns:1fr; } }
+/* Manual: mapa dos sinais (credibilidade × agressividade); linha e coluna explícitas em cada elemento */
+.sin-mapa{ display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr); gap:0.5rem; margin:0.6rem 0 1rem; }
+.sm-eixo{ font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ardosia); display:flex; align-items:center; justify-content:center; text-align:center; }
+.sm-eixo-v{ writing-mode:vertical-rl; transform:rotate(180deg); padding:0 0.2rem; }
+.sm-a1{ grid-row:1; grid-column:1; } .sm-a2{ grid-row:2; grid-column:1; }
+.sm-b1{ grid-row:3; grid-column:2; } .sm-b2{ grid-row:3; grid-column:3; }
+.sm-cel{ border:1px solid var(--linha); border-radius:14px; padding:0.7rem 0.8rem; min-height:120px; background:#fff; }
+.sm-cel h6{ margin:0 0 0.2rem; font-size:0.86rem; font-family:var(--display); color:var(--azul); }
+.sm-cel p{ margin:0 0 0.4rem !important; font-size:0.78rem !important; color:var(--ardosia); }
+.sm-cel ul{ margin:0; padding-left:1.1rem; font-size:0.84rem; }
+.sm-cel li{ margin:0.15rem 0; }
+.sm-blefe{ grid-row:1; grid-column:2; background:var(--amarelo-tint); }
+.sm-seria{ grid-row:1; grid-column:3; background:var(--laranja-tint); }
+.sm-ruido{ grid-row:2; grid-column:2; }
+.sm-real{ grid-row:2; grid-column:3; background:var(--azul-tint); }
+.det.sin-linha{ grid-template-columns:minmax(0,1fr); }
+.sin-del{ background:none; border:0; padding:0; color:var(--laranja-ink); font-size:0.78rem; text-decoration:underline; cursor:pointer; font-family:inherit; }
+.sin-lista-sel{ display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin:0 0 0.8rem; }
+.sin-lista-sel select{ flex:1; min-width:200px; max-width:100%; }

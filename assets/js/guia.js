@@ -560,6 +560,39 @@
               (alq < -0.005 ? 'Para o atacante, o ataque não compensa nem se o líder ficar parado: perde ' + mi(ab) + ' na base e o resultado nas vendas novas é ' + mi(ag) + ' (saldo de ' + mi(alq) + ').' :
                 'Para o atacante, o ataque empata mesmo que o líder não reaja.')) +
             (pg > pd ? ' (Os pontos ganhos foram limitados à participação do líder.)' : ''));
+        } else if (tipo === 'credibilidade') {
+          // cap. 4: anúncio de capacidade da Injeplast; a Plastisul amplia ou adia? (valores em R$ milhões, 5 anos)
+          var pc = v('p'), gs = v('gs'), gd = v('gd'), q = pc / 100;
+          out('p', fmt(pc) + '%'); out('gs', mi(gs)); out('gd', mi(gd));
+          var ev = (1 - q) * gs + q * gd, lim = gs > 0 && gd < 0 ? 100 * gs / (gs - gd) : null;
+          out('so', mi(gs)); out('as', mi(gd)); out('ev', mi(ev)); out('pn', fmt(100 - pc) + '%'); out('pp', fmt(pc) + '%');
+          out('lim', lim == null ? '—' : fmt(lim) + '%');
+          var mx = Math.max(Math.abs(gs), Math.abs(gd), Math.abs(ev), 0.1);
+          larg('[data-barra="so"]', 100 * Math.abs(gs) / mx); larg('[data-barra="as"]', 100 * Math.abs(gd) / mx); larg('[data-barra="ev"]', 100 * Math.abs(ev) / mx);
+          [['so', gs], ['as', gd], ['ev', ev]].forEach(function (x) { $$('[data-barra="' + x[0] + '"]', w).forEach(function (b) { b.className = x[1] < 0 ? 'cor-b' : (x[0] === 'ev' ? 'cor-a' : 'cor-c'); }); });
+          if (gs <= 0) vered('neutro', 'Mesmo sozinha, a nova linha não dá resultado positivo: a decisão de não ampliar independe do anúncio.');
+          else if (gd >= 0) vered('bom', 'Mesmo que as duas ampliem, a nova linha dá resultado positivo: o anúncio da Injeplast não deveria mudar a decisão.');
+          else if (ev > 0.05) vered('bom', 'Vale seguir com a ampliação: com ' + fmt(pc) + '% de chance de a Injeplast construir, o resultado esperado é de ' + mi(ev) + '. O anúncio só mudaria a decisão se essa chance passasse de ' + fmt(lim) + '%.');
+          else if (ev < -0.05) vered('ruim', 'Melhor adiar: com ' + fmt(pc) + '% de chance de a Injeplast construir, o resultado esperado é de ' + mi(ev) + '. Acima de ' + fmt(lim) + '%, ampliar deixa de compensar.');
+          else vered('neutro', 'Empate: com ' + fmt(pc) + '% de chance, ampliar ou adiar dá o mesmo resultado esperado. A chance está no limiar de ' + fmt(lim) + '%: vale buscar mais sinais antes de decidir.');
+          out('vered2', lim == null ? '' : 'Um blefe só precisa fazer a Plastisul acreditar que a chance passa de ' + fmt(lim) + '%. Por isso a pergunta não é o que a Injeplast anunciou, e sim o que sustenta o anúncio (p. 79, nota 5).');
+        } else if (tipo === 'cruzado') {
+          // cap. 4: o Café Serra revida no mercado do Café Aurora (mercados de R$ 100 milhões: 1 ponto = R$ 1 milhão)
+          var s = v('s'), h = v('h'), cz = v('c'), gz = v('g'), mz = v('m'), DIR = 6, GAN = 0.7;
+          out('s', fmt(s) + '%'); out('h', fmt(h) + '%'); out('c', fmt(cz) + '%'); out('g', fmt(gz) + (gz === 1 ? ' ponto' : ' pontos')); out('m', fmt(mz) + '%');
+          var gq = s > 0 ? Math.min(gz, h) : 0;
+          var cs = s * cz / 100, am = h * cz / 100, an = gq * mz / 100, dano = s > 0 ? Math.min(am, an) : 0;
+          out('cs', mi(cs)); out('dir', mi(DIR)); out('am', mi(am)); out('an', mi(an)); out('dano', mi(dano)); out('gan', mi(GAN));
+          out('sv', mi(s)); out('hv', mi(h)); out('gv', mi(gq));
+          var m1z = Math.max(DIR, cs, 0.1), m2z = Math.max(am, an, GAN, 0.1);
+          larg('[data-barra="dir"]', 100 * DIR / m1z); larg('[data-barra="cs"]', 100 * cs / m1z);
+          larg('[data-barra="am"]', 100 * am / m2z); larg('[data-barra="an"]', 100 * an / m2z); larg('[data-barra="gan"]', 100 * GAN / m2z);
+          if (s + h > 100) vered('neutro', 'Ajuste os controles: as participações do Serra e do Aurora somam mais de 100%.');
+          else if (s === 0) vered('neutro', 'Sem vendas nesse mercado, o Serra não tem onde revidar: entrar do zero seria caro e lento. Uma pequena posição no mercado do rival funciona como dissuasão (p. 85).');
+          else if (dano > GAN + 0.005 && dano + 0.005 >= cs) vered('bom', 'O ataque no Sul deixou de compensar para o Aurora: o contra-ataque lhe impõe ' + mi(dano) + ' por ano, mais que os ' + mi(GAN) + ' que ele ganha atacando. Para o Serra, revidar custa ' + mi(cs) + ', contra ' + mi(DIR) + ' para acompanhar o corte no Sul. O Aurora tem um bom motivo para recuar.');
+          else if (dano > GAN + 0.005) vered('ruim', 'O ataque no Sul deixa de compensar para o Aurora (dano de ' + mi(dano) + ' contra ganho de ' + mi(GAN) + '), mas a resposta sai cara: o Serra gasta ' + mi(cs) + ' para impor esse dano. Sem assimetria de participações, o contra-ataque perde a vantagem.');
+          else vered('neutro', 'Um aviso, não uma punição: o dano que o Serra consegue impor (' + mi(dano) + ') não passa dos ' + mi(GAN) + ' que o Aurora ganha no Sul. O recado é que o Serra pode subir a aposta se o ataque continuar (p. 85).');
+          out('vered2', s > 0 && cs > 0 ? 'Cada R$ 1 que o Serra gasta revidando impõe ' + rs(dano / cs, 2) + ' de dano ao Aurora.' + (gz > h ? ' (Os pontos tomados foram limitados à participação do Aurora.)' : '') : '');
         }
       }
       // cenários comentados: posicionam os controles e explicam o que observar
@@ -651,6 +684,8 @@
     if (e) e.textContent = estr && estr.lista && estr.lista.length ? (estr.lista.length + (estr.lista.length > 1 ? ' análises de estratégia salvas' : ' análise de estratégia salva')) : 'Nenhuma análise de estratégia salva ainda';
     var conc = EC.ler('concorrentes', null), cn = $('[data-hub-conc]');
     if (cn) cn.textContent = conc && conc.lista && conc.lista.length ? (conc.lista.length + (conc.lista.length > 1 ? ' análises de concorrentes salvas' : ' análise de concorrente salva')) : 'Nenhuma análise de concorrente salva ainda';
+    var sin = EC.ler('sinais', null), sn = $('[data-hub-sin]');
+    if (sn) sn.textContent = sin && sin.lista && sin.lista.length ? (sin.lista.length + (sin.lista.length > 1 ? ' leituras de sinais salvas' : ' leitura de sinais salva')) : 'Nenhuma leitura de sinais salva ainda';
   }
 
   document.addEventListener('DOMContentLoaded', function () {

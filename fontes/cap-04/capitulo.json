@@ -1,0 +1,9 @@
+{
+  "id": "cap04",
+  "versao": "5",
+  "rotulo": "Capítulo 4",
+  "titulo": "Sinais de mercado",
+  "titulo_aba": "Cap. 4 · Sinais de mercado · Guia de leitura de Estratégia Competitiva",
+  "descricao": "Guia de leitura do Capítulo 4 de Competitive Strategy (Michael E. Porter, 1980): o que é um sinal de mercado, blefe e compromisso, as funções dos anúncios prévios, comentários e ações como sinais, contra-ataque cruzado, marca de combate e ações judiciais, o uso da história e um manual para ler os sinais de um concorrente real.",
+  "scripts": ["sinais.js"]
+}
