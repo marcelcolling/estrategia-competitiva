@@ -1,0 +1,99 @@
+# Guia "Estratégia Competitiva": guia para sessões do Claude
+
+Guia interativo de apoio à leitura de *Competitive Strategy* (Porter, 1980), para **uso pessoal** do professor. É um hub do livro: o capítulo 1 está pronto e os demais aparecem como "Em breve". Não há login nem planilha: tudo fica no `localStorage` do navegador, com exportação e importação em JSON.
+
+O formato (site estático, um módulo por vez, mapa de aprendizagem, identidade azul e amarela com Fraunces e Inter, testes por CDP no Edge headless) veio do portal "O que é estratégia?" (`...\ESTRATÉGIA\PORTER - WHAT IS STRATEGY`). Os dois projetos são independentes: **não altere nada lá a partir daqui.**
+
+## Onde está cada coisa
+
+| Item | Local |
+|---|---|
+| Repositório local | `...\Documentos\ESTRATÉGIA\PORTER - COMPETITIVE STRATEGY` (git, branch `main`) |
+| GitHub | https://github.com/marcelcolling/estrategia-competitiva (público) |
+| Site (GitHub Pages) | https://marcelcolling.github.io/estrategia-competitiva/ (publica sozinho a cada `git push`, cerca de 1 min) |
+| PDF do livro | `...\Documentos\ESTRATÉGIA\01 PORTER - COMPETITIVE STRATEGY.pdf` (pasta acima). **Nunca publicar nem linkar.** O capítulo 1 corresponde às pp. 3–33 |
+
+## Decisões do professor (não reverter sem perguntar)
+
+- **Não reproduzir o texto original nem traduzir o capítulo.** Tudo é explicação em palavras nossas, com a página do livro. Nada de citações longas (o `montar.py` acusa trechos longos entre aspas).
+- **Nunca escrever o texto original em inglês nas mensagens do Claude.**
+- **Integridade:** o que é de Porter fica marcado como Porter e não é "corrigido" em silêncio. Atualizações e exemplos ficam sempre separados por selos:
+  - `selo-porter` (Porter, 1980)
+  - `selo-atual` (Atualização, sempre com a fonte)
+  - `selo-exemplo` (Exemplo atual)
+  - `selo-nota` (Nota do guia)
+
+  Inconsistências do próprio texto são apontadas numa nota, por exemplo "seis ou sete fontes de barreiras" (p. 7) e a frase da estocagem invertida (p. 28).
+- **Exemplos:** uma mistura de brasileiros e globais, de vários portes. Não extrapolar para domínios fora do capítulo nem contraditórios. Empresas pequenas e médias dos casos são fictícias. Para empresas reais, só fatos públicos de nível setorial, sem avaliar empresa nem recomendar investimento. Datas e normas precisam ser exatas: na dúvida, escreva de forma mais genérica.
+- **Uso pessoal:** dados só no navegador (`ec_v1::`); menu "Meus dados" com exportar, importar e apagar.
+- **Um módulo por vez**, com índice de cartões, "Anterior / Índice / Próximo" e "Marcar módulo como concluído".
+- **Manual de aplicação** = diagnóstico das cinco forças em 12 passos, com vários diagnósticos salvos, exemplo da padaria e relatório para imprimir, baixar (.md) ou copiar.
+
+## Arquitetura (site estático, sem build de JS)
+
+```
+index.html                 hub: hero com progresso, "Como usar", trilha dos 16 capítulos (Partes I–III), "Sobre o livro"
+capitulos/cap-NN.html      GERADO por ferramentas/montar.py (não editar à mão)
+fontes/cap-NN/             capitulo.json + 00-indice.html + NN-nome.html (um arquivo por módulo)
+assets/css/guia.css        identidade e todos os componentes
+assets/js/guia.js          window.EC: armazenamento, Meus dados, navegação, quiz, classificador, mapa, widgets, filtros, glossário, hub
+assets/js/diagnostico.js   window.DIAG: manual de aplicação (determinantes por força, passos, relatório)
+ferramentas/montar.py      monta e valida (ids únicos, âncoras, 1 data-ok por quiz, categorias, templates, citações longas)
+ferramentas/verificar.py   21 testes funcionais + capturas (1366px e 520px) no Edge headless via CDP
+publicar.ps1               cria o repositório e ativa o Pages
+```
+
+Chaves no `localStorage`:
+
+- `ec_v1::cap01` guarda `{quiz, classif, mapa, mapaNota, notas, feitos, refl, vistos}`.
+- `ec_v1::diagnosticos` guarda `{atual, lista:[{id,nome,criado,atualizado,dados}]}`.
+
+**Não renomeie ids** de questões, classificadores, reflexões ou determinantes: isso apaga respostas já salvas.
+
+## Receitas
+
+**Módulo novo ou editado.**
+
+1. Cada arquivo de `fontes/cap-NN/` começa com `<section class="modulo" id="m-..." data-n data-titulo data-tipo data-paginas data-grupo data-desc>`. O cabeçalho, a lateral, os cartões e a navegação saem desses atributos.
+2. Rode `python ferramentas/montar.py`.
+
+**Componentes** (veja exemplos em `fontes/cap-01/`):
+
+- Questão: `.quiz[data-id]` com um único `li[data-ok]` e uma explicação `.q-exp`.
+- Classificador: `.classif[data-id][data-cats="A|B"]` com itens `.cl-item[data-certo]`, terminando no marcador `<!-- /classif -->`.
+- Reflexão: `textarea[data-refl]`.
+- Diagrama: `.fz[data-f]` mais `template[data-fz]`.
+- Matriz: `.mx-cel[data-q]` mais `template[data-mx]`.
+- Simuladores: `[data-widget=custofixo|etanol|dissuasor]`.
+
+**Capítulo novo.**
+
+1. Crie `fontes/cap-NN/` com `capitulo.json` (`id` = `capNN`) e os módulos.
+2. Rode o `montar.py`.
+3. No `index.html`, troque o cartão "Em breve" por um link e acrescente `data-hub-cap="capNN" data-total="<nº de módulos>"`.
+4. Se o diagnóstico não fizer sentido no capítulo, não inclua `<div id="diag">`.
+
+**Mudou CSS ou JS:** suba `versao` em `capitulo.json` e o `?v=` do `index.html`, para não servir cache velho.
+
+## Como validar
+
+```
+python ferramentas/montar.py                  # precisa terminar em "OK"
+python ferramentas/verificar.py               # 21 testes; precisa terminar em "FALHAS: 0"
+python ferramentas/verificar.py capturas      # + capturas em ./capturas (fora do git)
+```
+
+O `verificar.py` sobe um `http.server` na porta 8775 e o Edge com depuração na porta 9343, e encerra só os processos que ele mesmo abriu. **Não encerre todos os processos do Edge**, porque isso fecharia o navegador do professor.
+
+## Armadilhas
+
+- O `.gitignore` exclui `*.pdf`. Confira com `git status` antes de cada commit que nenhum PDF entrou.
+- No exemplo da padaria (`exemplo()` em `diagnostico.js`), os itens marcados devem ser coerentes com o texto do caso no módulo 12. A leitura sugerida é a média dos itens; a classificação final é do usuário.
+- Grades com rótulos (`.matriz`) usam linha e coluna explícitas em cada elemento. O posicionamento automático desalinhava os rótulos.
+- Os botões do explorador de políticas usam `fz fz-pol`, não `filtro`, que tem outro comportamento.
+- A pasta fica no OneDrive. O primeiro acesso a um arquivo recém-gravado (por exemplo, o `cap-01.html` logo depois do `montar.py`) pode levar cerca de 20 s. Por isso:
+  - o `verificar.py` aquece o servidor antes de abrir o navegador;
+  - a página só conta como pronta quando o guia termina de montá-la e grava o atributo `data-ec-pronto` em `<html>`.
+
+  Não troque essa espera pelo evento `load`.
+- **Questões:** varie a posição da alternativa certa (hoje está distribuída entre A, B e C). O estado salvo guarda a posição escolhida: depois de publicado, reordenar alternativas de uma questão já existente bagunça as respostas salvas.

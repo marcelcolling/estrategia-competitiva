@@ -1,0 +1,462 @@
+"""
+Testes de funcionamento e capturas de tela no Edge headless, controlado pelo protocolo de depuração (CDP).
+Sem dependências externas (cliente WebSocket mínimo embutido, como no portal "O que é estratégia?").
+
+Uso (na raiz do repositório):
+    python ferramentas/verificar.py                 # só os testes
+    python ferramentas/verificar.py capturas        # testes + capturas em ./capturas (1366px e 520px)
+    python ferramentas/verificar.py so-capturas     # só as capturas
+"""
+import base64
+import json
+import os
+import pathlib
+import random
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+PORTA_SITE, PORTA_CDP = 8775, 9343
+CAP = "/capitulos/cap-01.html"
+
+# (nome, página, alvo (id), largura, altura)
+CAPTURAS = [
+    ("home", "/index.html", "", 1366, 1400),
+    ("home-capitulos", "/index.html", "capitulos", 1366, 1300),
+    ("c1-indice", CAP, "", 1366, 1500),
+    ("c1-mapa", CAP, "m-mapa", 1366, 1200),
+    ("c1-logica-diagrama", CAP, "l-cinco", 1366, 1300),
+    ("c1-logica-classif", CAP, "l-estrutural", 1366, 1400),
+    ("c1-entrada-barreira", CAP, "b-escala", 1366, 1500),
+    ("c1-entrada-dissuasor", CAP, "e-retaliacao", 1366, 1600),
+    ("c1-entrada-tabela", CAP, "e-escala-exp", 1366, 1400),
+    ("c1-rivalidade-calc", CAP, "rv-fixos", 1366, 1700),
+    ("c1-rivalidade-matriz", CAP, "r-matriz", 1366, 1300),
+    ("c1-substitutos", CAP, "s-teto", 1366, 1400),
+    ("c1-compradores", CAP, "c-condicoes", 1366, 1500),
+    ("c1-governo", CAP, "g-exemplos", 1366, 1200),
+    ("c1-estrategia", CAP, "x-tres", 1366, 1400),
+    ("c1-atualizacoes", CAP, "a-2008", 1366, 1500),
+    ("c1-casos", CAP, "m-casos", 1366, 1600),
+    ("c1-manual", CAP, "m-manual", 1366, 1700),
+    ("c1-consulta", CAP, "m-consulta", 1366, 1400),
+    ("m-home", "/index.html", "", 520, 2200),
+    ("m-c1-indice", CAP, "", 520, 2400),
+    ("m-c1-diagrama", CAP, "l-cinco", 520, 1700),
+    ("m-c1-calc", CAP, "rv-fixos", 520, 2000),
+    ("m-c1-matriz", CAP, "r-matriz", 520, 1500),
+    ("m-c1-manual", CAP, "m-manual", 520, 2400),
+]
+
+
+def encerrar(proc):
+    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+
+
+class WS:
+    def __init__(self, url):
+        host, resto = url[len("ws://"):].split("/", 1)
+        h, p = host.split(":")
+        self.s = socket.create_connection((h, int(p)))
+        self.s.settimeout(60)
+        chave = base64.b64encode(os.urandom(16)).decode()
+        self.s.sendall((f"GET /{resto} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                        f"Sec-WebSocket-Key: {chave}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+        resp = b""
+        while b"\r\n\r\n" not in resp:
+            resp += self.s.recv(4096)
+        self.buf = resp.split(b"\r\n\r\n", 1)[1]
+        self.n = 0
+        self.excecoes = []
+
+    def _ler(self, n):
+        while len(self.buf) < n:
+            self.buf += self.s.recv(1 << 20)
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def enviar(self, obj):
+        dados = json.dumps(obj).encode()
+        cab = bytearray([0x81])
+        n = len(dados)
+        if n < 126:
+            cab.append(0x80 | n)
+        elif n < 65536:
+            cab += bytes([0x80 | 126]) + struct.pack(">H", n)
+        else:
+            cab += bytes([0x80 | 127]) + struct.pack(">Q", n)
+        mask = os.urandom(4)
+        self.s.sendall(bytes(cab) + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(dados)))
+
+    def receber(self):
+        partes = b""
+        while True:
+            b1, b2 = self._ler(2)
+            n = b2 & 0x7F
+            if n == 126:
+                n = struct.unpack(">H", self._ler(2))[0]
+            elif n == 127:
+                n = struct.unpack(">Q", self._ler(8))[0]
+            partes += self._ler(n)
+            if b1 & 0x80:
+                return json.loads(partes)
+
+    def cmd(self, metodo, **params):
+        self.n += 1
+        self.enviar({"id": self.n, "method": metodo, "params": params})
+        while True:
+            m = self.receber()
+            if m.get("method") == "Runtime.exceptionThrown":
+                d = m["params"]["exceptionDetails"]
+                self.excecoes.append((d.get("exception", {}).get("description") or d.get("text", ""))[:300])
+            if m.get("id") == self.n:
+                if "error" in m:
+                    raise RuntimeError(m["error"])
+                return m.get("result", {})
+
+    def captura(self, w, h):
+        """Page.captureScreenshot com "cutucão": no Windows, o headless às vezes deixa de gerar quadros e a
+        captura fica minutos sem resposta. Se demorar, reaplica o tamanho da tela (força um quadro novo)."""
+        self.n += 1
+        alvo = self.n
+        self.enviar({"id": alvo, "method": "Page.captureScreenshot", "params": {"format": "png"}})
+        self.s.settimeout(3)
+        try:
+            for tentativa in range(40):
+                try:
+                    while True:
+                        m = self.receber()
+                        if m.get("id") == alvo:
+                            if "error" in m:
+                                raise RuntimeError(m["error"])
+                            return m["result"]["data"]
+                except (socket.timeout, TimeoutError):
+                    self.n += 1
+                    self.enviar({"id": self.n, "method": "Emulation.setDeviceMetricsOverride",
+                                 "params": {"width": w, "height": h + (tentativa % 2), "deviceScaleFactor": 1, "mobile": w < 700}})
+            raise RuntimeError("captura sem resposta")
+        finally:
+            self.s.settimeout(60)
+
+    def js(self, expr):
+        r = self.cmd("Runtime.evaluate", expression=expr, returnByValue=True, awaitPromise=True)
+        if "exceptionDetails" in r:
+            return "ERRO JS: " + json.dumps(r["exceptionDetails"].get("exception", {}).get("description", ""))[:300]
+        return r.get("result", {}).get("value")
+
+
+def abrir(ws, base, pagina, w=1366, h=1200, limpar=False):
+    ws.cmd("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=w < 700)
+    marca = str(random.randint(1, 10 ** 9))
+    ws.cmd("Page.navigate", url=base + pagina.replace("#", "?x=" + marca + "#") if "#" in pagina else base + pagina + "?x=" + marca)
+    # Pronta = o guia terminou de montar a página (atributo data-ec-pronto) (não espera o "load" completo: as fontes vêm do Google Fonts
+    # e, com a rede lenta, o load pode demorar ou não chegar). As fontes ganham até 5 s extras.
+    for k in range(240):
+        try:
+            v = ws.js("JSON.stringify([location.search.indexOf('" + marca + "')>=0, document.readyState, document.fonts.status, document.documentElement.hasAttribute('data-ec-pronto')])")
+            v = json.loads(v) if isinstance(v, str) and v.startswith("[") else [False]
+        except RuntimeError:
+            v = [False]
+        if v[0] and v[1] in ("interactive", "complete") and v[3]:
+            for _ in range(20):
+                if ws.js("document.fonts.status") == "loaded":
+                    break
+                time.sleep(0.25)
+            break
+        time.sleep(0.25)
+    if limpar:
+        ws.js("localStorage.clear()")
+        return abrir(ws, base, pagina, w, h)
+    time.sleep(0.5)
+
+
+TESTES = []
+
+
+def teste(nome):
+    def dec(f):
+        TESTES.append((nome, f))
+        return f
+    return dec
+
+
+@teste("índice e navegação lateral com 14 módulos")
+def t_indice(ws, base):
+    abrir(ws, base, CAP, limpar=True)
+    return ws.js("document.querySelectorAll('#indice-cards li').length===14 && document.querySelectorAll('.nav-mod').length===14 && !document.getElementById('indice').hidden")
+
+
+@teste("abrir módulo pelo endereço mostra só ele")
+def t_hash(ws, base):
+    ws.js("location.hash='m-rivalidade'")
+    time.sleep(0.4)
+    return ws.js("(function(){var v=[].filter.call(document.querySelectorAll('section.modulo'),function(s){return !s.hidden});return v.length===1&&v[0].id==='m-rivalidade'&&document.getElementById('indice').hidden})()")
+
+
+@teste("âncora interna abre o módulo certo e o acordeão")
+def t_ancora(ws, base):
+    ws.js("location.hash='b-capital'")
+    time.sleep(0.5)
+    return ws.js("!document.getElementById('m-entrada').hidden && document.getElementById('b-capital').open")
+
+
+@teste("questão: resposta errada marca errada e mostra a certa; salva")
+def t_quiz(ws, base):
+    ws.js("location.hash='m-logica'")
+    time.sleep(0.3)
+    ws.js("document.querySelector('[data-id=\"q2-1\"] .q-ops li:nth-child(1) button').click()")
+    return ws.js("(function(){var q=document.querySelector('[data-id=\"q2-1\"]'),l=q.querySelectorAll('.q-ops li');"
+                 "var st=JSON.parse(localStorage.getItem('ec_v1::cap01'));"
+                 "return l[0].classList.contains('errada')&&l[1].classList.contains('certa')&&st.quiz['q2-1']===0})()")
+
+
+@teste("classificador registra e comenta")
+def t_classif(ws, base):
+    ws.js("document.querySelector('[data-id=\"c2-estrutura\"] .cl-item .cl-bts button[data-cat=\"Conjuntural\"]').click()")
+    return ws.js("(function(){var it=document.querySelector('[data-id=\"c2-estrutura\"] .cl-item');"
+                 "return it.classList.contains('resp')&&it.querySelector('button.ok')!==null&&/classificou 1 de 8/.test(document.querySelector('[data-id=\"c2-estrutura\"] .cl-placar').textContent)})()")
+
+
+@teste("diagrama das forças abre o painel")
+def t_forcas(ws, base):
+    ws.js("document.querySelector('#m-logica .fz[data-f=\"com\"]').click()")
+    return ws.js("/compradores/i.test(document.querySelector('#m-logica .forcas-painel').textContent)")
+
+
+@teste("mapa de aprendizagem salva e resume")
+def t_mapa(ws, base):
+    ws.js("location.hash='m-mapa'")
+    time.sleep(0.3)
+    ws.js("document.querySelector('.mapa-item[data-i=\"1\"] .pilula[data-v=\"parcial\"]').click()")
+    return ws.js("JSON.parse(localStorage.getItem('ec_v1::cap01')).mapa['1']==='parcial' && /Parcialmente: 1/.test(document.getElementById('mapa-resumo').textContent)")
+
+
+@teste("anotação do módulo e reflexão ficam salvas")
+def t_notas(ws, base):
+    ws.js("(function(){var t=document.querySelector('[data-nota-mod=\"m-mapa\"]');t.value='minha nota';t.dispatchEvent(new Event('input'));"
+          "location.hash='m-logica';var r=document.querySelector('[data-refl=\"r2-hipotese\"]');r.value='hipótese';r.dispatchEvent(new Event('input'));})()")
+    time.sleep(0.8)
+    return ws.js("(function(){var s=JSON.parse(localStorage.getItem('ec_v1::cap01'));return s.notas['m-mapa']==='minha nota'&&s.refl['r2-hipotese']==='hipótese'})()")
+
+
+@teste("marcar módulo como concluído atualiza o progresso")
+def t_concluir(ws, base):
+    ws.js("document.querySelector('[data-concluir=\"m-logica\"]').click()")
+    return ws.js("document.querySelector('.nav-mod[data-mod=\"m-logica\"]').classList.contains('feito') && /1 de 14/.test(document.querySelector('[data-prog-txt]').textContent)")
+
+
+@teste("estado persiste após recarregar")
+def t_persiste(ws, base):
+    abrir(ws, base, CAP)
+    ws.js("location.hash='m-logica'")
+    time.sleep(0.4)
+    return ws.js("document.querySelector('[data-id=\"q2-1\"] .q-ops li').classList.contains('errada') && document.querySelector('[data-refl=\"r2-hipotese\"]').value==='hipótese' && document.querySelector('[data-nota-mod=\"m-mapa\"]').value==='minha nota'")
+
+
+@teste("calculadora de custo fixo: A precisa de mais ocupação com menor fatia de fixo")
+def t_custofixo(ws, base):
+    ws.js("location.hash='rv-fixos'")
+    time.sleep(0.4)
+    return ws.js("(function(){var w=document.querySelector('[data-widget=\"custofixo\"]');var t=w.querySelector('[data-out=\"vered\"]').textContent;"
+                 "return /empresa A/i.test(t)&&/MENOR/.test(t)&&w.querySelector('[data-out=\"eq_a\"]').textContent.indexOf('60')===0})()")
+
+
+@teste("matriz de barreiras abre o quadrante")
+def t_matriz(ws, base):
+    ws.js("document.querySelector('.mx-cel[data-q=\"ba\"]').click()")
+    return ws.js("/pior caso/i.test(document.querySelector('.matriz-painel').textContent)")
+
+
+@teste("simuladores do etanol e do preço dissuasivo respondem")
+def t_widgets(ws, base):
+    ws.js("location.hash='m-substitutos'")
+    time.sleep(0.3)
+    a = ws.js("(function(){var w=document.querySelector('[data-widget=\"etanol\"]'),e=w.querySelector('[name=\"eta\"]');e.value='5.5';e.dispatchEvent(new Event('input'));return /migrar/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    ws.js("location.hash='m-entrada'")
+    time.sleep(0.3)
+    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"dissuasor\"]'),p=w.querySelector('[name=\"preco\"]');p.value='20';p.dispatchEvent(new Event('input'));return /abaixo/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    return a and b
+
+
+@teste("filtro de casos por porte")
+def t_filtro(ws, base):
+    ws.js("location.hash='m-casos'")
+    time.sleep(0.3)
+    ws.js("document.querySelector('.filtro[data-f=\"pequena\"]').click()")
+    n = ws.js("[].filter.call(document.querySelectorAll('#lista-casos .caso'),function(c){return !c.hidden}).length")
+    ws.js("document.querySelector('.filtro[data-f=\"grande\"]').click()")
+    g = ws.js("[].filter.call(document.querySelectorAll('#lista-casos .caso'),function(c){return !c.hidden}).length")
+    return n == 2 and g == 2
+
+
+@teste("glossário filtra pela busca")
+def t_glossario(ws, base):
+    ws.js("location.hash='m-consulta'")
+    time.sleep(0.3)
+    ws.js("var b=document.getElementById('busca-glossario');b.value='afunilada';b.dispatchEvent(new Event('input'))")
+    return ws.js("[].filter.call(document.querySelectorAll('.glossario > div'),function(d){return !d.hidden}).length===1")
+
+
+@teste("diagnóstico: exemplo carrega, leitura sugerida e relatório")
+def t_diag(ws, base):
+    ws.js("location.hash='m-manual'")
+    time.sleep(0.4)
+    ws.js("document.querySelector('[data-diag=\"exemplo\"]').click()")
+    time.sleep(0.3)
+    ok1 = ws.js("document.querySelectorAll('#diag-sel option').length===2 && /Padaria/.test(document.querySelector('#diag-sel').selectedOptions[0].textContent)")
+    ok2 = ws.js("DIAG.leitura('riv').nivel==='alta' && DIAG.leitura('ent').nivel==='alta'")
+    ws.js("document.querySelector('.diag-passos button[data-ir=\"11\"]').click()")
+    time.sleep(0.3)
+    ok3 = ws.js("(function(){var r=document.querySelector('.relatorio');return !!r&&/Forças que governam/.test(r.textContent)&&/Ameaça de entrada/.test(r.textContent)&&/Rivalidade entre os concorrentes/.test(r.textContent)&&/Padaria Bom Grão/.test(r.textContent)})()")
+    ok4 = ws.js("/## As cinco forças/.test(DIAG.relatorioTexto()) && /\\| --- \\|/.test(DIAG.relatorioTexto())")
+    if ok1 is True and ok2 is True and ok3 is True and ok4 is True:
+        return True
+    return [ok1, ok2, ok3, ok4, ws.js("JSON.stringify([DIAG.leitura('riv'),DIAG.leitura('ent'),[].map.call(document.querySelectorAll('#diag-sel option'),function(o){return o.textContent})])")]
+
+
+@teste("diagnóstico: marcar determinante, sugestão e escolha final")
+def t_diag2(ws, base):
+    ws.js("document.querySelector('[data-diag=\"novo\"]')")
+    ws.js("window.prompt=function(){return 'Teste Ltda'}; document.querySelector('[data-diag=\"novo\"]').click()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('.diag-passos button[data-ir=\"2\"]').click()")
+    time.sleep(0.2)
+    ws.js("document.querySelector('[data-det=\"ent\"][data-id=\"escala\"][data-s=\"-1\"]').click();"
+          "document.querySelector('[data-det=\"ent\"][data-id=\"capital\"][data-s=\"-1\"]').click();"
+          "document.querySelector('[data-esc=\"forcas.ent.final\"][data-v=\"baixa\"]').click();")
+    time.sleep(0.2)
+    return ws.js("(function(){var bd=JSON.parse(localStorage.getItem('ec_v1::diagnosticos'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0];"
+                 "return bd.lista.length===3&&d.nome==='Teste Ltda'&&d.dados.forcas.ent.det.escala===-1&&d.dados.forcas.ent.final==='baixa'&&/Baixa/.test(document.querySelector('[data-sug]').textContent)})()")
+
+
+@teste("texto digitado pelo usuário é escapado no relatório")
+def t_escape(ws, base):
+    ws.js("document.querySelector('.diag-passos button[data-ir=\"0\"]').click()")
+    time.sleep(0.2)
+    ws.js("var i=document.querySelector('[data-k=\"industria\"]');i.value='<img src=x onerror=window.__xss=1>';i.dispatchEvent(new Event('input',{bubbles:true}))")
+    time.sleep(0.5)
+    ws.js("document.querySelector('.diag-passos button[data-ir=\"11\"]').click()")
+    time.sleep(0.3)
+    return ws.js("!window.__xss && document.querySelector('.relatorio img')===null && /&lt;img|<img/.test(document.querySelector('.relatorio').innerHTML)")
+
+
+@teste("página inicial mostra o progresso e os diagnósticos")
+def t_hub(ws, base):
+    abrir(ws, base, "/index.html")
+    return ws.js("/1 de 14/.test(document.querySelector('[data-hub-txt]').textContent) && /3 diagnósticos/.test(document.querySelector('[data-hub-diag]').textContent)")
+
+
+@teste("exportar gera cópia com as chaves do guia")
+def t_export(ws, base):
+    return ws.js("(function(){var cap=null;EC.baixar=function(n,c){cap=c};EC.exportarTudo();var o=JSON.parse(cap);return o.app==='estrategia-competitiva'&&!!o.dados.cap01&&!!o.dados.diagnosticos})()")
+
+
+@teste("sem rolagem horizontal em 520px (índice, módulos com widgets e manual)")
+def t_largura(ws, base):
+    abrir(ws, base, CAP, 520, 1600)
+    res = []
+    for h in ["", "m-logica", "m-rivalidade", "m-entrada", "m-substitutos", "m-casos", "m-manual", "m-atualizacoes"]:
+        ws.js("location.hash='" + h + "'")
+        time.sleep(0.4)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    abrir(ws, base, "/index.html", 520, 1600)
+    res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    return all(res)
+
+
+def main():
+    modo = sys.argv[1] if len(sys.argv) > 1 else ""
+    capturar = modo in ("capturas", "so-capturas")
+    site = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA_SITE), "--bind", "127.0.0.1"],
+                            cwd=RAIZ, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # Aquece o servidor: na pasta do OneDrive, o 1º acesso a um arquivo recém-gravado pode levar ~20 s
+    for arq in ("index.html", CAP.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js"):
+        for _ in range(3):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{PORTA_SITE}/{arq}", timeout=90).read()
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(1)
+    perfil = tempfile.mkdtemp(prefix="ec-cdp-")
+    edge = subprocess.Popen([EDGE, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
+                             f"--remote-debugging-port={PORTA_CDP}", f"--user-data-dir={perfil}",
+                             # sem isto, o Windows pode dar a janela headless como "encoberta" e as capturas travam
+                             "--disable-features=CalculateNativeWinOcclusion", "--disable-backgrounding-occluded-windows",
+                             "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "about:blank"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    falhas = 0
+    try:
+        alvo = None
+        for _ in range(40):
+            try:
+                lista = json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORTA_CDP}/json"))
+                alvo = next(t for t in lista if t["type"] == "page")
+                break
+            except Exception:
+                time.sleep(0.5)
+        ws = WS(alvo["webSocketDebuggerUrl"])
+        ws.cmd("Page.enable")
+        ws.cmd("Runtime.enable")
+        ws.cmd("Page.bringToFront")
+        base = f"http://127.0.0.1:{PORTA_SITE}"
+        for nome, f in ([] if modo == "so-capturas" else TESTES):
+            try:
+                ok = f(ws, base)
+            except Exception as e:  # noqa: BLE001
+                ok = f"exceção: {e}"
+            if ok is True:
+                print("OK   ", nome)
+            else:
+                falhas += 1
+                print("FALHA", nome, "->", ok)
+        if ws.excecoes:
+            falhas += len(ws.excecoes)
+            for e in ws.excecoes:
+                print("ERRO JS:", e)
+        else:
+            print("OK    nenhum erro de JavaScript nas páginas")
+
+        if capturar:
+            saida = RAIZ / "capturas"
+            saida.mkdir(exist_ok=True)
+            abrir(ws, base, CAP, limpar=True)
+            for nome, pagina, sel, w, h in CAPTURAS:
+                t0 = time.time()
+                abrir(ws, base, pagina, w, h)
+                t1 = time.time()
+                if sel:
+                    ws.js("(function(){document.documentElement.style.scrollBehavior='auto';if(window.EC&&EC.abrir&&document.body.hasAttribute('data-cap')){EC.abrir(%s)}else{var el=document.getElementById(%s);if(el)window.scrollTo(0,el.getBoundingClientRect().top+scrollY-70)}})()" % (json.dumps(sel), json.dumps(sel)))
+                    time.sleep(0.8)
+                png = ws.captura(w, h)
+                (saida / f"{nome}.png").write_bytes(base64.b64decode(png))
+                print(f"  {nome}: abrir {t1 - t0:.1f}s, total {time.time() - t0:.1f}s")
+            # diagnóstico preenchido com o exemplo: um passo de força, a síntese e o relatório
+            for w, h, pre in ((1366, 1900, "c1-diag"), (520, 2600, "m-c1-diag")):
+                abrir(ws, base, CAP, w, h)
+                ws.js("EC.abrir('m-manual')")
+                time.sleep(0.4)
+                if ws.js("document.querySelectorAll('#diag-sel option').length") < 2:
+                    ws.js("document.querySelector('[data-diag=\"exemplo\"]').click()")
+                    time.sleep(0.4)
+                for passo, nome in ((3, "rivalidade"), (8, "sintese"), (11, "relatorio")):
+                    ws.js("document.querySelector('.diag-passos button[data-ir=\"%d\"]').click();"
+                          "window.scrollTo(0, document.getElementById('diag').getBoundingClientRect().top + scrollY - 70)" % passo)
+                    time.sleep(0.6)
+                    png = ws.captura(w, h)
+                    (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))
+            print(f"capturas em {saida}")
+    finally:
+        encerrar(edge)
+        encerrar(site)
+    print("FALHAS:", falhas)
+    sys.exit(1 if falhas else 0)
+
+
+if __name__ == "__main__":
+    main()

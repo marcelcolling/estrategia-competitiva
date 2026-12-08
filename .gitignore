@@ -1,0 +1,5 @@
+# O livro (PDF) nunca vai para o GitHub
+*.pdf
+# Capturas de tela dos testes e caches
+capturas/
+__pycache__/
