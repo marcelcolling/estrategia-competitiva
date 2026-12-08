@@ -49,26 +49,47 @@
 </div>
 
 <div class="ativ" data-widget="premio">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: o prêmio de preço ainda paga a diferenciação?</b><small>Ilustração nossa do primeiro risco (p. 46)</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: o prêmio de preço ainda paga a diferenciação?</b><small>Caso fictício, ilustração dos riscos da p. 46</small></div>
   <div class="ativ-corpo">
-    <p>O líder em custo tem custo 100 e vende por 110 (margem de 10). A empresa diferenciada tem custo maior e cobra um prêmio sobre o preço do líder. Aumente o custo dela e veja até onde o prêmio aceito pelos clientes cobre a diferença.</p>
+    <div class="w-cena">
+      <div class="wc"><h5>O líder em custo</h5><p>Duas marcas vendem motos grandes. A <strong>Marca Custo</strong> é a líder em custo: cada moto custa <strong>R$ 40 mil</strong> para fazer e é vendida por <strong>R$ 44 mil</strong>. Margem: R$ 4 mil por moto.</p></div>
+      <div class="wc"><h5>A diferenciada</h5><p>A <strong>Marca Estilo</strong> tem design próprio, rede de oficinas e uma marca querida. Isso custa mais caro, e ela cobra um <span class="dica" tabindex="0" data-dica="Quanto o cliente aceita pagar a mais pelo produto diferenciado, em comparação com o do líder em custo. Aqui, em % sobre os R$ 44 mil da Marca Custo.">prêmio de preço</span> sobre os R$ 44 mil.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Até quando os clientes pagam a diferença? Porter lembra que a diferenciação costuma sustentar só uma certa diferença de preço (p. 46).</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"cd":47,"pr":20}' data-txt="O diferencial custa R$ 7 mil a mais por moto, e os clientes pagam R$ 8,8 mil a mais (20%). A Marca Estilo ganha R$ 5,8 mil por moto, mais que a Marca Custo.">Diferenciação saudável</button>
+      <button type="button" class="w-cen" data-set='{"cd":58,"pr":20}' data-txt="Risco 1: a diferença de custo fica grande demais. Por desatenção ou tecnologia ultrapassada, o custo da Marca Estilo sobe para R$ 58 mil. Os clientes continuam pagando 20% a mais, mas isso já não cobre a distância de custo.">Risco 1: o custo descola</button>
+      <button type="button" class="w-cen" data-set='{"cd":47,"pr":8}' data-txt="Risco 2: os compradores ficam mais experientes e passam a dar menos valor ao diferencial. Só aceitam pagar 8% a mais. O custo não mudou, mas a margem da Marca Estilo cai abaixo da do líder em custo.">Risco 2: clientes mais sofisticados</button>
+      <button type="button" class="w-cen" data-set='{"cd":47,"pr":5}' data-txt="Risco 3: os concorrentes copiam parte do design e dos serviços. O diferencial percebido encolhe e o prêmio aceito cai para 5%. A Marca Estilo passa a perder dinheiro em cada moto.">Risco 3: imitação</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Custo unitário da empresa diferenciada <output for="cd"></output></label><input type="range" name="cd" id="w-cd" min="100" max="160" value="118">
-        <label>Prêmio que os clientes aceitam pagar <output for="pr"></output></label><input type="range" name="pr" id="w-pr" min="0" max="40" value="20">
+        <label for="w-cd">Custo para fazer uma moto da Marca Estilo <output for="cd"></output><small>A Marca Custo gasta R$ 40 mil. A diferença é o custo de ter o diferencial.</small></label><input type="range" name="cd" id="w-cd" min="40" max="64" step="0.5" value="47">
+        <label for="w-pr">Prêmio que os clientes aceitam pagar <output for="pr"></output><small>Quanto acima dos R$ 44 mil da Marca Custo eles ainda compram a Marca Estilo.</small></label><input type="range" name="pr" id="w-pr" min="0" max="40" value="20">
       </div>
       <div class="w-res">
-        <p><strong>Preço da diferenciada: <span data-out="pd"></span></strong></p>
-        <p><strong>Margem por unidade</strong></p>
+        <p class="w-rot">O diferencial se paga?</p>
         <div class="w-barras">
-          <div class="w-barra"><span>Diferenciada</span><span class="trilho"><span class="cor-a" data-barra="md"></span></span><b data-out="md"></b></div>
-          <div class="w-barra"><span>Líder em custo</span><span class="trilho"><span class="cor-c" data-barra="ml"></span></span><b data-out="ml"></b></div>
+          <div class="w-barra"><span><span class="dica" tabindex="0" data-dica="Quanto a mais a Marca Estilo gasta por moto em relação à Marca Custo.">Distância de custo</span></span><span class="trilho"><span class="cor-b" data-barra="dc"></span></span><b data-out="dc"></b></div>
+          <div class="w-barra"><span>Prêmio pago</span><span class="trilho"><span class="cor-a" data-barra="pp"></span></span><b data-out="pp"></b></div>
         </div>
-        <p>Prêmio necessário para empatar a margem: <strong data-out="precisa"></strong></p>
-        <p style="font-size:0.82rem !important;color:var(--muted)">Hipótese simplificada: a diferenciada vende o mesmo volume; na prática, um prêmio maior também afasta clientes.</p>
+        <p class="w-rot">Margem por moto</p>
+        <div class="w-barras">
+          <div class="w-barra"><span>Marca Estilo</span><span class="trilho"><span class="cor-a" data-barra="md"></span></span><b data-out="md"></b></div>
+          <div class="w-barra"><span>Marca Custo</span><span class="trilho"><span class="cor-c" data-barra="ml"></span></span><b data-out="ml"></b></div>
+        </div>
+        <div class="w-frase"><p>Preço da Marca Estilo: <strong data-out="pd"></strong><br>Prêmio necessário para empatar a margem do líder: <strong data-out="precisa"></strong></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <span class="eq">Preço da Marca Estilo = R$ 44 mil × (1 + prêmio) = <strong data-out="pd"></strong></span>
+      <span class="eq">Margem da Marca Estilo = preço − custo (<span data-out="cd"></span>) = <strong data-out="md"></strong></span>
+      <p>A Marca Estilo ganha mais por moto que a Marca Custo enquanto o <strong>prêmio pago</strong> for maior que a <strong>distância de custo</strong>; se os dois forem iguais, as margens empatam. Por isso as duas barras de cima estão lado a lado: basta compará-las.</p>
+      <p>Simplificação nossa: as duas marcas vendem o mesmo número de motos. Na vida real, um prêmio maior também afasta parte dos clientes.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 46).</strong> Os três riscos da diferenciação atacam a mesma conta por lados diferentes: o custo que descola aumenta a distância de custo; compradores mais sofisticados e a imitação reduzem o prêmio. Foi assim que a Kawasaki e outros fabricantes japoneses, oferecendo grande economia aos compradores, atacaram fabricantes diferenciados de motos grandes.</p></div>
   </div>
 </div>
 

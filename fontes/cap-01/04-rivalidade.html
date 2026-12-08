@@ -50,39 +50,67 @@
 </details>
 
 <div class="ativ" data-widget="custofixo">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Calculadora: custo fixo em relação a quê?</b><small>Ilustração nossa do argumento da p. 18</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Calculadora: custo fixo em relação a quê?</b><small>Caso fictício, ilustração do argumento da p. 18</small></div>
   <div class="ativ-corpo">
-    <p>Duas empresas vendem o mesmo produto ao mesmo preço (receita = 100 com a fábrica cheia). Ajuste quanto cada uma compra de fora (insumos) e quanto tem de custo fixo. Veja a fatia do custo fixo no custo total e a <strong>ocupação mínima</strong> para cobrir o custo fixo (custo fixo ÷ valor adicionado).</p>
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Duas fábricas vendem o mesmo produto, pelo mesmo preço. Com a fábrica cheia, cada uma fatura <strong>R$ 100 mil por mês</strong>.</p></div>
+      <div class="wc"><h5>Empresa A: a montadora</h5><p>Compra quase tudo pronto (peças, componentes) e só monta. Gasta muito com fornecedores e tem poucas máquinas: custo fixo pequeno.</p></div>
+      <div class="wc"><h5>Empresa B: a fábrica integrada</h5><p>Produz quase tudo dentro de casa, com máquinas caras. Compra pouco de fora e tem custo fixo grande.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Se a demanda cair, qual das duas sente mais pressão para baixar o preço e encher a fábrica? A intuição diz B, que tem mais custo fixo. Porter diz que depende do custo fixo em relação ao <span class="dica" tabindex="0" data-dica="O que sobra da receita depois de pagar os insumos comprados de fora: o que a própria empresa acrescenta ao produto. É desse valor que saem o custo fixo e o lucro.">valor adicionado</span>.</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"ins_a":80,"fix_a":12,"ins_b":30,"fix_b":35,"occ":100}' data-txt="A montadora A tem só 13% de custo fixo no custo total; a fábrica B, 54%. Mesmo assim, A precisa de 60% da capacidade para pagar o fixo e B, de 50%. A margem de A sobre os insumos é estreita demais.">O caso de Porter</button>
+      <button type="button" class="w-cen" data-set='{"ins_a":80,"fix_a":12,"ins_b":30,"fix_b":35,"occ":55}' data-txt="A demanda cai e as duas fábricas passam a operar a 55%. A montadora A, com a menor fatia de custo fixo, já perde dinheiro; B ainda lucra. É A que fica tentada a cortar preço para vender mais.">A demanda cai</button>
+      <button type="button" class="w-cen" data-set='{"ins_a":75,"fix_a":15,"ins_b":25,"fix_b":5,"occ":100}' data-txt="As duas têm custo fixo igual a 1/6 do custo total. Olhando só essa fatia, pareceriam igualmente expostas. Mas A precisa de 60% da capacidade para cobrir o fixo, e B de menos de 7%.">Mesma fatia de custo fixo</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <b style="color:var(--azul-graf)">Empresa A</b>
-        <label>Insumos comprados de fora (% da receita) <output for="ins_a"></output></label><input type="range" name="ins_a" id="ins_a" min="0" max="95" value="80">
-        <label>Custos fixos (% da receita) <output for="fix_a"></output></label><input type="range" name="fix_a" id="fix_a" min="0" max="60" value="12">
-        <b style="color:var(--laranja-ink);display:block;margin-top:1rem">Empresa B</b>
-        <label>Insumos comprados de fora (% da receita) <output for="ins_b"></output></label><input type="range" name="ins_b" id="ins_b" min="0" max="95" value="30">
-        <label>Custos fixos (% da receita) <output for="fix_b"></output></label><input type="range" name="fix_b" id="fix_b" min="0" max="60" value="35">
+        <span class="w-grupo" style="color:var(--azul-graf)">Empresa A (montadora)</span>
+        <label for="ins_a"><span class="dica" tabindex="0" data-dica="Peças, materiais e componentes comprados de fornecedores. Aqui eles são custo variável: se a fábrica produz menos, compra menos.">Insumos</span> comprados de fora <output for="ins_a"></output><small>Em % da receita com a fábrica cheia.</small></label><input type="range" name="ins_a" id="ins_a" min="0" max="95" value="80">
+        <label for="fix_a"><span class="dica" tabindex="0" data-dica="Custos que não diminuem quando a fábrica produz menos: aluguel, máquinas, manutenção, equipe permanente.">Custos fixos</span> <output for="fix_a"></output><small>Em % da receita com a fábrica cheia.</small></label><input type="range" name="fix_a" id="fix_a" min="0" max="60" value="12">
+        <span class="w-grupo" style="color:var(--laranja-ink)">Empresa B (fábrica integrada)</span>
+        <label for="ins_b">Insumos comprados de fora <output for="ins_b"></output></label><input type="range" name="ins_b" id="ins_b" min="0" max="95" value="30">
+        <label for="fix_b">Custos fixos <output for="fix_b"></output></label><input type="range" name="fix_b" id="fix_b" min="0" max="60" value="35">
+        <span class="w-grupo">As duas empresas</span>
+        <label for="occ">Ocupação das fábricas neste mês <output for="occ"></output><small>100% = produzindo tudo o que conseguem. Baixe para simular uma queda de demanda.</small></label><input type="range" name="occ" id="occ" min="30" max="100" step="5" value="100">
       </div>
       <div class="w-res">
-        <p><strong>Fatia do custo fixo no custo total</strong></p>
+        <p class="w-rot">Para onde vão R$ 100 mil de vendas (fábrica cheia)</p>
+        <div class="w-comp"><span>Empresa A</span><span class="camadas"><span class="seg-ins" data-seg="ins_a"></span><span class="seg-fix" data-seg="fix_a"></span><span class="seg-luc" data-seg="luc_a"></span></span>
+          <span>Empresa B</span><span class="camadas"><span class="seg-ins" data-seg="ins_b"></span><span class="seg-fix" data-seg="fix_b"></span><span class="seg-luc" data-seg="luc_b"></span></span></div>
+        <div class="w-legenda"><span style="--c:#9aa6b8">insumos (fornecedores)</span><span style="--c:var(--laranja)">custo fixo</span><span style="--c:var(--verde)">lucro</span></div>
+        <p class="w-rot">Fatia do custo fixo no custo total</p>
         <div class="w-barras">
           <div class="w-barra"><span>Empresa A</span><span class="trilho"><span class="cor-a" data-barra="ft_a"></span></span><b data-out="ft_a"></b></div>
           <div class="w-barra"><span>Empresa B</span><span class="trilho"><span class="cor-b" data-barra="ft_b"></span></span><b data-out="ft_b"></b></div>
         </div>
-        <p><strong>Ocupação mínima para cobrir o custo fixo</strong></p>
+        <p class="w-rot">Ocupação mínima para pagar o custo fixo</p>
         <div class="w-barras">
           <div class="w-barra"><span>Empresa A</span><span class="trilho"><span class="cor-a" data-barra="eq_a"></span></span><b data-out="fv_a"></b></div>
           <div class="w-barra"><span>Empresa B</span><span class="trilho"><span class="cor-b" data-barra="eq_b"></span></span><b data-out="fv_b"></b></div>
         </div>
-        <p style="font-size:0.82rem !important;color:var(--muted)">Valor adicionado: A = <span data-out="va_a"></span>; B = <span data-out="va_b"></span>. Hipóteses simplificadas: preço constante e insumos totalmente variáveis.</p>
         <p><span class="veredito" data-out="vered"></span></p>
+        <p class="w-rot">Neste mês, com <span data-out="occ"></span> de ocupação</p>
+        <div class="w-frase"><p>Empresa A: <span data-out="occ_a"></span><br>Empresa B: <span data-out="occ_b"></span></p></div>
+        <p data-out="vered2"></p>
       </div>
     </div>
-    <div class="tabela-wrap" style="margin-top:1rem"><table class="tabela" aria-label="Valores calculados">
-      <tr><th>Indicador</th><th>Empresa A</th><th>Empresa B</th></tr>
-      <tr><td>Custo fixo ÷ custo total</td><td data-out="ft_a"></td><td data-out="ft_b"></td></tr>
-      <tr><td>Custo fixo ÷ valor adicionado</td><td data-out="fv_a"></td><td data-out="fv_b"></td></tr>
-      <tr><td>Ocupação mínima</td><td data-out="eq_a"></td><td data-out="eq_b"></td></tr>
-    </table></div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <p><strong>Valor adicionado</strong> é o que sobra da receita depois de pagar os insumos comprados de fora. É dele que saem o custo fixo e o lucro.</p>
+      <p><strong>Empresa A:</strong> <span data-out="expl_a"></span></p>
+      <p><strong>Empresa B:</strong> <span data-out="expl_b"></span></p>
+      <span class="eq">Ocupação mínima = custo fixo ÷ valor adicionado</span>
+      <div class="tabela-wrap"><table class="tabela" aria-label="Valores calculados">
+        <tr><th>Indicador</th><th>Empresa A</th><th>Empresa B</th></tr>
+        <tr><td>Custo fixo ÷ custo total</td><td data-out="ft_a"></td><td data-out="ft_b"></td></tr>
+        <tr><td>Custo fixo ÷ valor adicionado</td><td data-out="fv_a"></td><td data-out="fv_b"></td></tr>
+        <tr><td>Ocupação mínima</td><td data-out="eq_a"></td><td data-out="eq_b"></td></tr>
+        <tr><td>Lucro com a fábrica cheia</td><td data-out="cheio_a"></td><td data-out="cheio_b"></td></tr>
+      </table></div>
+      <p>Simplificações: preço constante, insumos totalmente variáveis e custo fixo igual em qualquer ocupação.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 18).</strong> O que cria pressão para ocupar a capacidade, e com isso as guerras de preço, é o custo fixo <strong>em relação ao valor adicionado</strong>, e não a fatia do custo fixo no custo total. Uma empresa que compra quase tudo de fora pode estar mais exposta que uma fábrica cheia de máquinas.</p></div>
   </div>
 </div>
 

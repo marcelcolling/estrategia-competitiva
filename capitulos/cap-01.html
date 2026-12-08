@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/guia.css?v=2">
+<link rel="stylesheet" href="../assets/css/guia.css?v=3">
 </head>
 <body data-cap="cap01">
 <header class="topo">
@@ -417,26 +417,49 @@
 </div>
 
 <div class="ativ" data-widget="dissuasor">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Ilustração: o preço frente ao preço dissuasivo</b><small>Modelo didático, sem dados reais</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Ilustração: o preço frente ao preço dissuasivo</b><small>Caso fictício, valores ilustrativos</small></div>
   <div class="ativ-corpo">
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Uma cidade média tem três academias de musculação. Elas cobram mensalidades parecidas e cada uma tem cerca de 800 alunos.</p></div>
+      <div class="wc"><h5>O entrante</h5><p>Um grupo de investidores estuda abrir a quarta academia. Antes de decidir, faz a conta: a mensalidade que vou conseguir cobrar paga tudo o que vou gastar para entrar e competir?</p></div>
+      <div class="wc"><h5>Números fixos do caso</h5><ul><li>Custo de operar, para quem já tem escala: <strong>R$ 95</strong> por aluno por mês.</li><li><span class="dica" tabindex="0" data-dica="O retorno que o dinheiro investido teria em outro negócio de risco parecido. É o piso competitivo do módulo 2 (p. 5): abaixo dele, ninguém investe.">Remuneração normal do capital</span>: <strong>R$ 10</strong> por aluno por mês.</li></ul></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Até que mensalidade as academias atuais podem cobrar sem atrair o entrante? Esse valor é o <span class="dica" tabindex="0" data-dica="Conceito de Porter (p. 14): o preço que equilibra exatamente o que o entrante espera ganhar com o que ele espera gastar para vencer as barreiras de entrada e enfrentar a retaliação.">preço de entrada dissuasivo</span>.</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"preco":150,"barr":5,"ret":0}' data-txt="Abrir uma academia é fácil e as atuais não costumam reagir. O preço dissuasivo fica quase no custo (R$ 110): qualquer lucro acima do normal atrai entrantes.">Cidade sem barreiras</button>
+      <button type="button" class="w-cen" data-set='{"preco":150,"barr":35,"ret":20}' data-txt="As academias atuais compram equipamentos mais barato, têm alunos fiéis e já responderam a novatos com promoções. O preço dissuasivo sobe para R$ 160: a mesma mensalidade de R$ 150, que antes atraía entrantes, agora os afasta.">Atuais fortes e agressivas</button>
+      <button type="button" class="w-cen" data-set='{"preco":190,"barr":20,"ret":15}' data-txt="As academias cobram caro e ganham muito hoje. Mas a mensalidade passa do preço dissuasivo e convida a entrada: Porter avisa que esse ganho tende a ser passageiro (p. 14).">Lucrar muito hoje</button>
+      <button type="button" class="w-cen" data-set='{"preco":135,"barr":20,"ret":15}' data-txt="As academias cobram um pouco abaixo do preço dissuasivo (R$ 140). Ganham menos por aluno do que poderiam, mas a entrada deixa de compensar.">Preço que segura a entrada</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Preço praticado pelos estabelecidos (índice) <output for="preco"></output></label>
-        <input type="range" name="preco" id="preco" min="10" max="90" value="65">
-        <label>Preço de entrada dissuasivo (índice) <output for="pdiss"></output></label>
-        <input type="range" name="pdiss" id="pdiss" min="10" max="90" value="50">
-        <p class="fonte-ref" style="margin-top:0.6rem !important">O preço dissuasivo sobe quando as barreiras ficam mais altas ou a retaliação esperada mais forte: o entrante só entra se o preço compensar esses custos.</p>
+        <label for="preco">Mensalidade cobrada hoje pelas academias <output for="preco"></output><small>A decisão das empresas já estabelecidas.</small></label>
+        <input type="range" name="preco" id="preco" min="80" max="200" step="5" value="150">
+        <label for="barr"><span class="dica" tabindex="0" data-dica="Características da indústria que deixam o recém-chegado em desvantagem: economias de escala, diferenciação, capital, custos de mudança, acesso a canais, vantagens de custo e política governamental (pp. 7–13).">Barreiras de entrada</span>: desvantagem do entrante <output for="barr"></output><small>Quanto a mais por aluno o novato gasta: sem escala, com equipamento mais caro e propaganda para conquistar alunos de quem já tem nome.</small></label>
+        <input type="range" name="barr" id="barr" min="0" max="60" step="5" value="20">
+        <label for="ret"><span class="dica" tabindex="0" data-dica="A reação que o entrante espera dos que já estão na indústria. É mais forte quando eles têm recursos, já reagiram antes, estão muito comprometidos com o negócio e o mercado cresce devagar (p. 14).">Retaliação esperada</span>: queda prevista na mensalidade <output for="ret"></output><small>Quanto o entrante espera que as academias atuais baixem o preço (promoções, matrícula grátis) quando ele abrir.</small></label>
+        <input type="range" name="ret" id="ret" min="0" max="50" step="5" value="15">
       </div>
       <div class="w-res">
-        <div style="position:relative;height:46px;margin:0.4rem 0 0.8rem">
-          <div style="position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:var(--papel-dim)"></div>
-          <div data-marca="pdiss" style="position:absolute;top:6px;width:3px;height:34px;background:var(--verde);transform:translateX(-1px)"></div>
-          <div data-marca="preco" style="position:absolute;top:12px;width:18px;height:22px;border-radius:5px;background:var(--azul);transform:translateX(-9px)"></div>
-        </div>
-        <p style="font-size:0.8rem !important;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;background:var(--azul);border-radius:3px"></span> preço praticado &nbsp; <span style="display:inline-block;width:3px;height:12px;background:var(--verde)"></span> preço dissuasivo</p>
+        <p class="w-rot">Preço de entrada dissuasivo</p>
+        <div class="big" data-out="pdiss"></div>
+        <div class="w-pilha" aria-hidden="true"><div class="camadas"><span class="seg-op" data-seg="op"></span><span class="seg-rn" data-seg="rn"></span><span class="seg-br" data-seg="br"></span><span class="seg-rt" data-seg="rt"></span></div><div class="marca" data-marca="preco"><i>mensalidade</i></div></div>
+        <div class="w-legenda"><span style="--c:#9aa6b8">custo de operar</span><span style="--c:var(--azul-graf)">remuneração normal</span><span style="--c:var(--amarelo)">barreiras</span><span style="--c:var(--laranja)">retaliação</span></div>
+        <p class="w-rot">A conta do entrante, por aluno</p>
+        <div class="w-frase"><p>Mensalidade depois da reação das atuais: <strong data-out="pos"></strong><br>Custo dele (operação + desvantagem): <strong data-out="cent"></strong><br>Sobra além da remuneração normal: <strong data-out="folga"></strong></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
+        <p data-out="vered2"></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <p>O preço dissuasivo soma tudo o que o entrante precisa cobrir para que entrar valha a pena:</p>
+      <span class="eq">Preço dissuasivo = custo de operar (R$ 95) + remuneração normal (R$ 10) + barreiras (<span data-out="barr"></span>) + retaliação (<span data-out="ret"></span>) = <strong data-out="pdiss"></strong></span>
+      <p>Na barra, cada cor é uma dessas parcelas, e o marcador azul é a mensalidade de hoje. Se o marcador passa do fim das cores, sobra lucro acima do normal mesmo depois da reação das atuais, e o entrante entra.</p>
+      <span class="eq">Sobra do entrante = mensalidade de hoje (<span data-out="preco"></span>) − preço dissuasivo (<span data-out="pdiss"></span>) = <strong data-out="folga"></strong></span>
+      <p>Simplificações: tudo por aluno e por mês, com a academia nova já funcionando. Na vida real, o entrante compara <strong>expectativas</strong> sobre o futuro, como Porter observa, e não só as condições de hoje.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 14).</strong> O preço dissuasivo sobe quando as barreiras ficam mais altas ou quando a retaliação esperada fica mais forte. As empresas estabelecidas escolhem: cobrar acima dele e lucrar mais hoje, atraindo entrantes, ou cobrar abaixo e manter a ameaça de entrada contida, com margens menores.</p></div>
   </div>
 </div>
 
@@ -570,39 +593,67 @@
 </details>
 
 <div class="ativ" data-widget="custofixo">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Calculadora: custo fixo em relação a quê?</b><small>Ilustração nossa do argumento da p. 18</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Calculadora: custo fixo em relação a quê?</b><small>Caso fictício, ilustração do argumento da p. 18</small></div>
   <div class="ativ-corpo">
-    <p>Duas empresas vendem o mesmo produto ao mesmo preço (receita = 100 com a fábrica cheia). Ajuste quanto cada uma compra de fora (insumos) e quanto tem de custo fixo. Veja a fatia do custo fixo no custo total e a <strong>ocupação mínima</strong> para cobrir o custo fixo (custo fixo ÷ valor adicionado).</p>
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Duas fábricas vendem o mesmo produto, pelo mesmo preço. Com a fábrica cheia, cada uma fatura <strong>R$ 100 mil por mês</strong>.</p></div>
+      <div class="wc"><h5>Empresa A: a montadora</h5><p>Compra quase tudo pronto (peças, componentes) e só monta. Gasta muito com fornecedores e tem poucas máquinas: custo fixo pequeno.</p></div>
+      <div class="wc"><h5>Empresa B: a fábrica integrada</h5><p>Produz quase tudo dentro de casa, com máquinas caras. Compra pouco de fora e tem custo fixo grande.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Se a demanda cair, qual das duas sente mais pressão para baixar o preço e encher a fábrica? A intuição diz B, que tem mais custo fixo. Porter diz que depende do custo fixo em relação ao <span class="dica" tabindex="0" data-dica="O que sobra da receita depois de pagar os insumos comprados de fora: o que a própria empresa acrescenta ao produto. É desse valor que saem o custo fixo e o lucro.">valor adicionado</span>.</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"ins_a":80,"fix_a":12,"ins_b":30,"fix_b":35,"occ":100}' data-txt="A montadora A tem só 13% de custo fixo no custo total; a fábrica B, 54%. Mesmo assim, A precisa de 60% da capacidade para pagar o fixo e B, de 50%. A margem de A sobre os insumos é estreita demais.">O caso de Porter</button>
+      <button type="button" class="w-cen" data-set='{"ins_a":80,"fix_a":12,"ins_b":30,"fix_b":35,"occ":55}' data-txt="A demanda cai e as duas fábricas passam a operar a 55%. A montadora A, com a menor fatia de custo fixo, já perde dinheiro; B ainda lucra. É A que fica tentada a cortar preço para vender mais.">A demanda cai</button>
+      <button type="button" class="w-cen" data-set='{"ins_a":75,"fix_a":15,"ins_b":25,"fix_b":5,"occ":100}' data-txt="As duas têm custo fixo igual a 1/6 do custo total. Olhando só essa fatia, pareceriam igualmente expostas. Mas A precisa de 60% da capacidade para cobrir o fixo, e B de menos de 7%.">Mesma fatia de custo fixo</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <b style="color:var(--azul-graf)">Empresa A</b>
-        <label>Insumos comprados de fora (% da receita) <output for="ins_a"></output></label><input type="range" name="ins_a" id="ins_a" min="0" max="95" value="80">
-        <label>Custos fixos (% da receita) <output for="fix_a"></output></label><input type="range" name="fix_a" id="fix_a" min="0" max="60" value="12">
-        <b style="color:var(--laranja-ink);display:block;margin-top:1rem">Empresa B</b>
-        <label>Insumos comprados de fora (% da receita) <output for="ins_b"></output></label><input type="range" name="ins_b" id="ins_b" min="0" max="95" value="30">
-        <label>Custos fixos (% da receita) <output for="fix_b"></output></label><input type="range" name="fix_b" id="fix_b" min="0" max="60" value="35">
+        <span class="w-grupo" style="color:var(--azul-graf)">Empresa A (montadora)</span>
+        <label for="ins_a"><span class="dica" tabindex="0" data-dica="Peças, materiais e componentes comprados de fornecedores. Aqui eles são custo variável: se a fábrica produz menos, compra menos.">Insumos</span> comprados de fora <output for="ins_a"></output><small>Em % da receita com a fábrica cheia.</small></label><input type="range" name="ins_a" id="ins_a" min="0" max="95" value="80">
+        <label for="fix_a"><span class="dica" tabindex="0" data-dica="Custos que não diminuem quando a fábrica produz menos: aluguel, máquinas, manutenção, equipe permanente.">Custos fixos</span> <output for="fix_a"></output><small>Em % da receita com a fábrica cheia.</small></label><input type="range" name="fix_a" id="fix_a" min="0" max="60" value="12">
+        <span class="w-grupo" style="color:var(--laranja-ink)">Empresa B (fábrica integrada)</span>
+        <label for="ins_b">Insumos comprados de fora <output for="ins_b"></output></label><input type="range" name="ins_b" id="ins_b" min="0" max="95" value="30">
+        <label for="fix_b">Custos fixos <output for="fix_b"></output></label><input type="range" name="fix_b" id="fix_b" min="0" max="60" value="35">
+        <span class="w-grupo">As duas empresas</span>
+        <label for="occ">Ocupação das fábricas neste mês <output for="occ"></output><small>100% = produzindo tudo o que conseguem. Baixe para simular uma queda de demanda.</small></label><input type="range" name="occ" id="occ" min="30" max="100" step="5" value="100">
       </div>
       <div class="w-res">
-        <p><strong>Fatia do custo fixo no custo total</strong></p>
+        <p class="w-rot">Para onde vão R$ 100 mil de vendas (fábrica cheia)</p>
+        <div class="w-comp"><span>Empresa A</span><span class="camadas"><span class="seg-ins" data-seg="ins_a"></span><span class="seg-fix" data-seg="fix_a"></span><span class="seg-luc" data-seg="luc_a"></span></span>
+          <span>Empresa B</span><span class="camadas"><span class="seg-ins" data-seg="ins_b"></span><span class="seg-fix" data-seg="fix_b"></span><span class="seg-luc" data-seg="luc_b"></span></span></div>
+        <div class="w-legenda"><span style="--c:#9aa6b8">insumos (fornecedores)</span><span style="--c:var(--laranja)">custo fixo</span><span style="--c:var(--verde)">lucro</span></div>
+        <p class="w-rot">Fatia do custo fixo no custo total</p>
         <div class="w-barras">
           <div class="w-barra"><span>Empresa A</span><span class="trilho"><span class="cor-a" data-barra="ft_a"></span></span><b data-out="ft_a"></b></div>
           <div class="w-barra"><span>Empresa B</span><span class="trilho"><span class="cor-b" data-barra="ft_b"></span></span><b data-out="ft_b"></b></div>
         </div>
-        <p><strong>Ocupação mínima para cobrir o custo fixo</strong></p>
+        <p class="w-rot">Ocupação mínima para pagar o custo fixo</p>
         <div class="w-barras">
           <div class="w-barra"><span>Empresa A</span><span class="trilho"><span class="cor-a" data-barra="eq_a"></span></span><b data-out="fv_a"></b></div>
           <div class="w-barra"><span>Empresa B</span><span class="trilho"><span class="cor-b" data-barra="eq_b"></span></span><b data-out="fv_b"></b></div>
         </div>
-        <p style="font-size:0.82rem !important;color:var(--muted)">Valor adicionado: A = <span data-out="va_a"></span>; B = <span data-out="va_b"></span>. Hipóteses simplificadas: preço constante e insumos totalmente variáveis.</p>
         <p><span class="veredito" data-out="vered"></span></p>
+        <p class="w-rot">Neste mês, com <span data-out="occ"></span> de ocupação</p>
+        <div class="w-frase"><p>Empresa A: <span data-out="occ_a"></span><br>Empresa B: <span data-out="occ_b"></span></p></div>
+        <p data-out="vered2"></p>
       </div>
     </div>
-    <div class="tabela-wrap" style="margin-top:1rem"><table class="tabela" aria-label="Valores calculados">
-      <tr><th>Indicador</th><th>Empresa A</th><th>Empresa B</th></tr>
-      <tr><td>Custo fixo ÷ custo total</td><td data-out="ft_a"></td><td data-out="ft_b"></td></tr>
-      <tr><td>Custo fixo ÷ valor adicionado</td><td data-out="fv_a"></td><td data-out="fv_b"></td></tr>
-      <tr><td>Ocupação mínima</td><td data-out="eq_a"></td><td data-out="eq_b"></td></tr>
-    </table></div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <p><strong>Valor adicionado</strong> é o que sobra da receita depois de pagar os insumos comprados de fora. É dele que saem o custo fixo e o lucro.</p>
+      <p><strong>Empresa A:</strong> <span data-out="expl_a"></span></p>
+      <p><strong>Empresa B:</strong> <span data-out="expl_b"></span></p>
+      <span class="eq">Ocupação mínima = custo fixo ÷ valor adicionado</span>
+      <div class="tabela-wrap"><table class="tabela" aria-label="Valores calculados">
+        <tr><th>Indicador</th><th>Empresa A</th><th>Empresa B</th></tr>
+        <tr><td>Custo fixo ÷ custo total</td><td data-out="ft_a"></td><td data-out="ft_b"></td></tr>
+        <tr><td>Custo fixo ÷ valor adicionado</td><td data-out="fv_a"></td><td data-out="fv_b"></td></tr>
+        <tr><td>Ocupação mínima</td><td data-out="eq_a"></td><td data-out="eq_b"></td></tr>
+        <tr><td>Lucro com a fábrica cheia</td><td data-out="cheio_a"></td><td data-out="cheio_b"></td></tr>
+      </table></div>
+      <p>Simplificações: preço constante, insumos totalmente variáveis e custo fixo igual em qualquer ocupação.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 18).</strong> O que cria pressão para ocupar a capacidade, e com isso as guerras de preço, é o custo fixo <strong>em relação ao valor adicionado</strong>, e não a fatia do custo fixo no custo total. Uma empresa que compra quase tudo de fora pode estar mais exposta que uma fábrica cheia de máquinas.</p></div>
   </div>
 </div>
 
@@ -761,21 +812,46 @@
 </div>
 
 <div class="ativ" data-widget="etanol">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Exemplo atual: o teto do etanol</b><small>Ilustração com a regra prática dos 70%</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Exemplo atual: o teto do etanol</b><small>Valores ilustrativos · regra prática dos 70%</small></div>
   <div class="ativ-corpo">
-    <p>Para o motorista com carro flex, etanol e gasolina cumprem a mesma função. Como o etanol rende menos por litro, a regra prática diz que ele só compensa se custar até cerca de 70% do preço da gasolina (o número exato varia de carro para carro). Para a indústria do etanol, o preço da gasolina funciona como o <strong>teto</strong> de que Porter fala.</p>
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Quem tem carro flex escolhe, a cada abastecimento, entre etanol e gasolina. Para o motorista, os dois cumprem a mesma função: fazer o carro andar.</p></div>
+      <div class="wc"><h5>Por que 70%?</h5><p>O etanol tem menos energia por litro: o carro roda cerca de 30% menos com ele (o número exato varia de carro para carro). Por isso o etanol só compensa se o litro custar até uns 70% do litro da gasolina.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>O que limita o preço que as usinas de etanol conseguem cobrar? Não são só os custos delas nem a disputa entre elas: é o preço do <span class="dica" tabindex="0" data-dica="Produto de outra indústria que cumpre a mesma função para o cliente (p. 23). Para o motorista flex, a gasolina é o substituto do etanol, e vice-versa.">substituto</span>, a gasolina.</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"gas":5.70,"eta":4.10,"lim":70,"kml":12}' data-txt="O petróleo cai e a gasolina baixa R$ 0,50. Nada mudou nas usinas, mas o teto do etanol desceu junto (para R$ 3,99), e o mesmo etanol de R$ 4,10 deixou de compensar. Quem define o limite é o substituto.">A gasolina fica mais barata</button>
+      <button type="button" class="w-cen" data-set='{"gas":6.20,"eta":4.60,"lim":70,"kml":12}' data-txt="Na entressafra da cana, há menos etanol e o preço sobe. Logo passa do teto, e os motoristas trocam de combustível. É o que Porter diz dos bons tempos: o substituto limita a bonança (p. 23).">Entressafra: o etanol encarece</button>
+      <button type="button" class="w-cen" data-set='{"gas":6.20,"eta":3.70,"lim":70,"kml":12}' data-txt="Safra cheia, etanol barato. Ele fica bem abaixo do teto, e os motoristas flex preferem etanol. Ainda assim, as usinas não podem subir o preço além de R$ 4,34 sem perder esses clientes.">Safra cheia</button>
+      <button type="button" class="w-cen" data-set='{"gas":6.20,"eta":4.50,"lim":74,"kml":12}' data-txt="Um motor que aproveita melhor o etanol (rende 74% da gasolina, e não 70%) sobe o teto para R$ 4,59. Com 70%, o etanol a R$ 4,50 não compensaria; com 74%, compensa. Melhorar a relação preço-desempenho é a forma de a indústria afastar o substituto.">Motor que rende mais com etanol</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Preço da gasolina (R$/litro) <output for="gas"></output></label><input type="range" name="gas" id="gas" min="4" max="8" step="0.05" value="6.20">
-        <label>Preço do etanol (R$/litro) <output for="eta"></output></label><input type="range" name="eta" id="eta" min="2.5" max="6" step="0.05" value="4.10">
-        <label>Limite de rendimento do carro <output for="lim"></output></label><input type="range" name="lim" id="lim" min="65" max="75" step="1" value="70">
+        <label for="gas">Preço da gasolina (R$/litro) <output for="gas"></output><small>Definido fora da indústria do etanol: petróleo, câmbio, impostos.</small></label><input type="range" name="gas" id="gas" min="4" max="8" step="0.05" value="6.20">
+        <label for="eta">Preço do etanol (R$/litro) <output for="eta"></output><small>O preço que a indústria do etanol consegue cobrar.</small></label><input type="range" name="eta" id="eta" min="2.5" max="6" step="0.05" value="4.10">
+        <label for="kml">Quanto o carro roda com 1 litro de gasolina <output for="kml"></output><small>Muda o custo por quilômetro, mas não a comparação entre os dois.</small></label><input type="range" name="kml" id="kml" min="8" max="16" step="0.5" value="12">
+        <label for="lim"><span class="dica" tabindex="0" data-dica="Quanto o carro roda com etanol em comparação com a gasolina. 70% quer dizer: se faz 12 km com 1 litro de gasolina, faz 8,4 km com 1 litro de etanol.">Rendimento do etanol</span> em relação à gasolina <output for="lim"></output><small>Com etanol, o carro faz <span data-out="kmle"></span>.</small></label><input type="range" name="lim" id="lim" min="65" max="75" step="1" value="70">
       </div>
       <div class="w-res">
-        <p>Etanol ÷ gasolina</p><div class="big" data-out="razao"></div>
-        <p>Teto de preço do etanol imposto pela gasolina: <strong data-out="teto"></strong></p>
+        <p class="w-rot">Quanto custa rodar 100 km</p>
+        <div class="w-barras">
+          <div class="w-barra"><span>Com gasolina</span><span class="trilho"><span class="cor-b" data-barra="cg"></span></span><b data-out="cg"></b></div>
+          <div class="w-barra"><span>Com etanol</span><span class="trilho"><span class="cor-c" data-barra="ce"></span></span><b data-out="ce"></b></div>
+        </div>
+        <p class="w-rot"><span class="dica" tabindex="0" data-dica="O preço máximo do etanol antes que o motorista flex passe para a gasolina: preço da gasolina × rendimento do etanol.">Teto de preço do etanol</span></p>
+        <div class="big" data-out="teto"></div>
+        <div class="w-frase"><p>O etanol custa <strong data-out="razao"></strong> do preço da gasolina. Hoje, <span data-out="folga"></span></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <span class="eq">Com gasolina: 100 km ÷ <span data-out="kml"></span> × <span data-out="gas"></span> = <strong data-out="cg"></strong></span>
+      <span class="eq">Com etanol: 100 km ÷ <span data-out="kmle"></span> × <span data-out="eta"></span> = <strong data-out="ce"></strong></span>
+      <span class="eq">Teto = preço da gasolina (<span data-out="gas"></span>) × rendimento (<span data-out="lim"></span>) = <strong data-out="teto"></strong></span>
+      <p>O teto é o preço do etanol que deixa os dois custos por quilômetro iguais. Repare que ele não depende de quanto o carro roda (o controle "km/l" muda os dois custos na mesma proporção): depende só do preço do substituto e do rendimento.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 23).</strong> Os substitutos põem um teto no preço da indústria, e o teto se move com o preço do substituto, mesmo que nada mude dentro da indústria. Quanto melhor a relação preço-desempenho do substituto, mais baixo e mais firme é o teto. Para subi-lo, a indústria precisa melhorar o próprio desempenho.</p></div>
     <p class="fonte-ref" style="margin-top:0.8rem !important">Valores ilustrativos. O ponto não é o cálculo do motorista: é que, quando o substituto é tão próximo, a indústria perde quase toda a liberdade de preço.</p>
   </div>
 </div>
@@ -1696,7 +1772,7 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/guia.js?v=2"></script>
-<script src="../assets/js/diagnostico.js?v=2"></script>
+<script src="../assets/js/guia.js?v=3"></script>
+<script src="../assets/js/diagnostico.js?v=3"></script>
 </body>
 </html>

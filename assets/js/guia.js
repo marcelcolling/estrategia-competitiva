@@ -113,6 +113,7 @@
     iniciarForcas();
     iniciarMatriz();
     iniciarWidgets();
+    iniciarDicas();
     iniciarFiltros();
     iniciarGlossario();
     atualizarProgresso();
@@ -407,107 +408,166 @@
       var inputs = $$('input', w);
       function v(nome) { var el = $('[name="' + nome + '"]', w); return el ? parseFloat(el.value) : 0; }
       function out(nome, txt) { $$('output[for="' + nome + '"], [data-out="' + nome + '"]', w).forEach(function (o) { o.textContent = txt; }); }
+      // só para HTML montado aqui com números formatados (nada digitado pelo usuário)
+      function outH(nome, html) { $$('[data-out="' + nome + '"]', w).forEach(function (o) { o.innerHTML = html; }); }
+      function larg(sel, pct) { $$(sel, w).forEach(function (b) { b.style.width = Math.max(0, Math.min(100, pct)) + '%'; }); }
+      function pos(sel, pct) { $$(sel, w).forEach(function (b) { b.style.left = Math.max(0, Math.min(100, pct)) + '%'; }); }
+      function vered(cls, txt) { var el = $('[data-out="vered"]', w); if (el) { el.className = 'veredito ' + cls; el.textContent = txt; } }
+      function rs(x, d) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x), d || 0); }
+      function mil(x) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x), 1) + ' mil'; }
+      function st(m, d) {   // situação de uma empresa a partir da margem
+        return Math.abs(m) < 0.05 ? '<span class="st-zero">empata (lucro zero)</span>' :
+          (m > 0 ? '<span class="st-ok">lucra ' + d(m) + '</span>' : '<span class="st-neg">perde ' + d(-m) + '</span>');
+      }
       function calc() {
         if (tipo === 'custofixo') {
-          // duas empresas com o mesmo preço; muda a fração comprada de fora (insumos) e o custo fixo
+          // por R$ 100 mil de receita com a fábrica cheia; insumos são custo variável, o fixo não muda
+          var occ = v('occ'); out('occ', fmt(occ) + '%');
           ['a', 'b'].forEach(function (k) { out('ins_' + k, fmt(v('ins_' + k)) + '%'); out('fix_' + k, fmt(v('fix_' + k)) + '%'); });
           var res = ['a', 'b'].map(function (k) {
-            var ins = v('ins_' + k), fix = v('fix_' + k), va = 100 - ins;   // por 100 de receita, com a fábrica cheia
+            var ins = v('ins_' + k), fix = v('fix_' + k), va = 100 - ins;
             var custoTotal = ins + fix, fixTot = custoTotal ? 100 * fix / custoTotal : 0;
             var fixVa = va > 0 ? 100 * fix / va : 999;
-            var equil = va > 0 ? Math.min(100 * fix / va, 999) : 999;  // ocupação mínima para cobrir o fixo
-            return { va: va, fixTot: fixTot, fixVa: fixVa, equil: equil, lucro: 100 - custoTotal };
+            return { ins: ins, fix: fix, va: va, fixTot: fixTot, fixVa: fixVa, equil: Math.min(fixVa, 999),
+              cheio: 100 - custoTotal, noOcc: occ * va / 100 - fix };
           });
           ['a', 'b'].forEach(function (k, i) {
             var r = res[i];
             out('va_' + k, fmt(r.va) + ' de cada 100');
+            out('vaN_' + k, fmt(r.va)); out('insN_' + k, fmt(r.ins)); out('fixN_' + k, fmt(r.fix));
             out('ft_' + k, fmt(r.fixTot) + '%');
             out('fv_' + k, r.fixVa > 500 ? '—' : fmt(r.fixVa) + '%');
             out('eq_' + k, r.equil > 100 ? 'não cobre o custo fixo' : fmt(r.equil) + '% da capacidade');
-            var b1 = $('[data-barra="ft_' + k + '"]', w), b2 = $('[data-barra="eq_' + k + '"]', w);
-            if (b1) b1.style.width = Math.min(100, r.fixTot) + '%';
-            if (b2) b2.style.width = Math.min(100, r.equil) + '%';
+            larg('[data-barra="ft_' + k + '"]', r.fixTot);
+            larg('[data-barra="eq_' + k + '"]', r.equil);
+            larg('[data-seg="ins_' + k + '"]', r.ins);
+            larg('[data-seg="fix_' + k + '"]', Math.min(r.fix, 100 - r.ins));
+            larg('[data-seg="luc_' + k + '"]', r.cheio);
+            out('cheio_' + k, mil(r.cheio));
+            outH('occ_' + k, st(r.noOcc, mil));
+            outH('expl_' + k, r.va <= 0 ? 'não sobra nada depois dos insumos, e o custo fixo nunca é coberto.' :
+              'de cada R$ 100 mil vendidos, R$ ' + fmt(r.ins) + ' mil vão para os fornecedores e sobram <strong>R$ ' + fmt(r.va) + ' mil</strong> de valor adicionado. Para pagar R$ ' + fmt(r.fix) + ' mil de custo fixo, ela precisa vender ' + fmt(r.fix) + ' ÷ ' + fmt(r.va) + ' = <strong>' + (r.equil > 100 ? 'mais do que a fábrica produz' : fmt(r.equil) + '% da capacidade') + '</strong>.');
           });
-          var vered = $('[data-out="vered"]', w);
-          if (vered) {
-            var maior = res[0].equil > res[1].equil ? 'A' : (res[1].equil > res[0].equil ? 'B' : null);
-            var maiorFT = res[0].fixTot > res[1].fixTot ? 'A' : (res[1].fixTot > res[0].fixTot ? 'B' : null);
-            vered.className = 'veredito ' + (maior && maior !== maiorFT ? 'ruim' : 'neutro');
-            vered.textContent = !maior ? 'As duas precisam da mesma ocupação para cobrir os custos fixos.' :
-              ('A empresa ' + maior + ' precisa encher mais a fábrica para cobrir o custo fixo' +
-                (maiorFT && maior !== maiorFT ? ', embora tenha a MENOR fatia de custo fixo no custo total. É o ponto de Porter.' : '.'));
-          }
+          var maior = res[0].equil > res[1].equil ? 'A' : (res[1].equil > res[0].equil ? 'B' : null);
+          var fa = Math.round(res[0].fixTot * 10), fb = Math.round(res[1].fixTot * 10);
+          var maiorFT = fa > fb ? 'A' : (fb > fa ? 'B' : null);
+          vered(maior && maior !== maiorFT ? 'ruim' : 'neutro', !maior ? 'As duas precisam da mesma ocupação para cobrir os custos fixos.' :
+            ('A empresa ' + maior + ' precisa encher mais a fábrica para cobrir o custo fixo' +
+              (maiorFT && maior !== maiorFT ? ', embora tenha a MENOR fatia de custo fixo no custo total. É o ponto de Porter: o que pesa é o custo fixo em relação ao valor adicionado.' :
+                (!maiorFT ? ', embora as duas tenham a mesma fatia de custo fixo no custo total. Essa fatia, sozinha, não mostra a pressão.' : '.'))));
+          var perde = res.filter(function (r) { return r.noOcc < -0.05; }).length;
+          out('vered2', occ >= 100 ? 'Com a fábrica cheia, as duas cobrem os custos. Baixe a ocupação para ver quem sofre primeiro.' :
+            (perde === 2 ? 'Com ' + fmt(occ) + '% de ocupação, as duas perdem dinheiro: as duas têm motivo para cortar preço e encher a fábrica.' :
+              (perde === 1 ? 'Com ' + fmt(occ) + '% de ocupação, só a empresa ' + (res[0].noOcc < -0.05 ? 'A' : 'B') + ' perde dinheiro. É ela que fica tentada a baixar o preço para vender mais, e é assim que começa a guerra de preços.' :
+                'Com ' + fmt(occ) + '% de ocupação, as duas ainda cobrem o custo fixo.')));
         } else if (tipo === 'etanol') {
-          var g = v('gas'), e = v('eta'), lim = v('lim');
-          out('gas', 'R$ ' + fmt(g, 2)); out('eta', 'R$ ' + fmt(e, 2)); out('lim', fmt(lim) + '%');
-          var razao = g ? 100 * e / g : 0, teto = g * lim / 100;
-          out('razao', fmt(razao, 1) + '%');
-          out('teto', 'R$ ' + fmt(teto, 2));
-          var vd = $('[data-out="vered"]', w);
-          if (vd) {
-            vd.className = 'veredito ' + (razao <= lim ? 'bom' : 'ruim');
-            vd.textContent = razao <= lim ? 'Para o motorista com carro flex, o etanol compensa: ele está abaixo do teto imposto pela gasolina.' :
-              'O etanol passou do teto: o motorista com carro flex tende a migrar para a gasolina, o substituto.';
-          }
+          var g = v('gas'), e = v('eta'), lim = v('lim'), kml = v('kml');
+          out('gas', 'R$ ' + fmt(g, 2)); out('eta', 'R$ ' + fmt(e, 2)); out('lim', fmt(lim) + '%'); out('kml', fmt(kml, 1) + ' km/l');
+          var kmle = kml * lim / 100, razao = g ? 100 * e / g : 0, teto = g * lim / 100;
+          var cg = 100 / kml * g, ce = 100 / kmle * e, mx = Math.max(cg, ce);
+          out('kmle', fmt(kmle, 1) + ' km/l'); out('razao', fmt(razao, 1) + '%'); out('teto', 'R$ ' + fmt(teto, 2));
+          out('cg', 'R$ ' + fmt(cg, 2)); out('ce', 'R$ ' + fmt(ce, 2));
+          larg('[data-barra="cg"]', 100 * cg / mx); larg('[data-barra="ce"]', 100 * ce / mx);
+          var folga = teto - e;
+          outH('folga', Math.abs(folga) < 0.005 ? 'o etanol está <strong>exatamente no teto</strong>.' : (folga > 0 ?
+            'o etanol está <strong>R$ ' + fmt(folga, 2) + ' abaixo do teto</strong>: as usinas ainda teriam essa margem para subir o preço antes de perder o motorista flex.' :
+            'o etanol está <strong>R$ ' + fmt(-folga, 2) + ' acima do teto</strong>: rodar com ele ficou mais caro que com gasolina.'));
+          vered(razao <= lim ? 'bom' : 'ruim', razao <= lim ? 'Para o motorista com carro flex, o etanol compensa: rodar 100 km sai por ' + rs(ce, 2) + ', contra ' + rs(cg, 2) + ' com gasolina.' :
+            'O etanol passou do teto: rodar 100 km com ele sai por ' + rs(ce, 2) + ', contra ' + rs(cg, 2) + ' com gasolina. O motorista flex tende a migrar para a gasolina, o substituto.');
         } else if (tipo === 'piso') {
           // três concorrentes com custos diferentes; a pressão dos compradores empurra o preço para baixo
           var cs = [v('c1'), v('c2'), v('c3')], press = v('press'), p0 = 120;
-          ['c1', 'c2', 'c3'].forEach(function (k, i) { out(k, fmt(cs[i])); });
+          ['c1', 'c2', 'c3'].forEach(function (k, i) { out(k, 'R$ ' + fmt(cs[i])); });
           out('press', fmt(press) + '%');
           var ord = cs.slice().sort(function (a, b) { return a - b; });
           var piso2 = ord[1];                                   // custo do 2º mais eficiente
           var preco = p0 - (press / 100) * (p0 - piso2);
-          out('preco', fmt(preco, 1));
-          var nomes = ['Líder em custo', 'Concorrente B', 'Concorrente C'];
+          out('preco', fmt(preco, 1)); out('piso2', 'R$ ' + fmt(piso2)); out('queda', 'R$ ' + fmt(p0 - preco, 1));
+          function esc(x) { return (x - 40) / (125 - 40) * 100; }
+          pos('[data-marca="preco"]', esc(preco));
           ['c1', 'c2', 'c3'].forEach(function (k, i) {
             var mg = preco - cs[i];
-            out('m_' + k, mg < 0 ? 'prejuízo (' + fmt(mg, 1) + ')' : fmt(mg, 1));
-            var bar = $('[data-barra="m_' + k + '"]', w);
-            if (bar) { bar.style.width = Math.max(0, Math.min(100, mg / 0.6)) + '%'; }
+            out('m_' + k, rs(mg, 1));
+            larg('[data-barra="m_' + k + '"]', mg / 0.6);
+            pos('[data-marca="' + k + '"]', esc(cs[i]));
+            outH('st_' + k, st(mg, function (x) { return 'R$ ' + fmt(x, 1) + ' por milheiro'; }) + (mg < -0.05 ? ': não aguenta e tende a sair' : ''));
           });
-          var vp = $('[data-out="vered"]', w);
-          if (vp) {
-            var lider = cs[0] <= ord[0];
-            vp.className = 'veredito ' + (lider ? 'bom' : 'ruim');
-            vp.textContent = !lider ? 'Ajuste os custos: o "líder em custo" precisa ter o menor custo dos três.' :
-              (press >= 95 ? 'Pressão máxima: o preço chegou ao custo do segundo mais eficiente. Ele empata, o terceiro tem prejuízo, e o líder em custo ainda ganha ' + fmt(piso2 - cs[0], 1) + ' por unidade. É o argumento da p. 36.' :
-                'Com mais pressão dos compradores, o preço cai até o custo do segundo mais eficiente (' + fmt(piso2) + '), e não abaixo disso. O líder em custo é o último a deixar de lucrar.');
-          }
+          var lider = cs[0] <= ord[0];
+          vered(lider ? 'bom' : 'ruim', !lider ? 'Ajuste os custos: o "líder em custo" precisa ter o menor custo dos três.' :
+            (press >= 95 ? 'Pressão máxima: o preço chegou ao custo do segundo mais eficiente. Ele empata, o terceiro tem prejuízo, e o líder em custo ainda ganha R$ ' + fmt(piso2 - cs[0], 1) + ' por milheiro. É o argumento da p. 36.' :
+              'Com mais pressão dos compradores, o preço cai até o custo do segundo mais eficiente (R$ ' + fmt(piso2) + '), e não abaixo disso. O líder em custo é o último a deixar de lucrar.'));
         } else if (tipo === 'premio') {
-          // o líder em custo tem custo 100 e preço 110; o diferenciado tem custo maior e cobra um prêmio
-          var cd = v('cd'), pr = v('pr'), pl = 110, cl = 100;
-          out('cd', fmt(cd)); out('pr', fmt(pr) + '%');
-          var pd = pl * (1 + pr / 100), md = pd - cd, ml = pl - cl;
+          // valores em R$ mil por moto: o líder em custo tem custo 40 e preço 44; a diferenciada cobra um prêmio sobre 44
+          var cd = v('cd'), pr = v('pr'), pl = 44, cl = 40;
+          out('cd', mil(cd)); out('pr', fmt(pr) + '%');
+          var pd = pl * (1 + pr / 100), md = pd - cd, ml = pl - cl, dc = cd - cl, pp = pd - pl;
           var precisa = 100 * ((cd + ml) / pl - 1);
-          out('pd', fmt(pd, 1)); out('md', fmt(md, 1)); out('ml', fmt(ml, 1)); out('precisa', fmt(Math.max(0, precisa), 1) + '%');
-          var bd = $('[data-barra="md"]', w), bl = $('[data-barra="ml"]', w);
-          if (bd) bd.style.width = Math.max(0, Math.min(100, md * 2.5)) + '%';
-          if (bl) bl.style.width = Math.max(0, Math.min(100, ml * 2.5)) + '%';
-          var vr = $('[data-out="vered"]', w);
-          if (vr) {
-            vr.className = 'veredito ' + (md >= ml ? 'bom' : 'ruim');
-            vr.textContent = md >= ml ? 'O prêmio que os clientes aceitam cobre a diferença de custo: a diferenciação compensa.' :
-              'A diferença de custo ficou grande demais para o prêmio que os clientes aceitam. Seria preciso um prêmio de ' + fmt(Math.max(0, precisa), 1) + '% para empatar a margem do líder em custo: é o primeiro risco da diferenciação (p. 46).';
-          }
+          out('pd', mil(pd)); out('md', mil(md)); out('ml', mil(ml)); out('precisa', fmt(Math.max(0, precisa), 1) + '%');
+          out('dc', mil(dc)); out('pp', mil(pp));
+          larg('[data-barra="md"]', md * 7); larg('[data-barra="ml"]', ml * 7);
+          larg('[data-barra="dc"]', dc * 4); larg('[data-barra="pp"]', pp * 4);
+          vered(md >= ml ? 'bom' : 'ruim', md >= ml ? 'A diferenciação compensa: os clientes pagam ' + mil(pp) + ' a mais pela moto, o que cobre a distância de custo de ' + mil(dc) + ' e deixa uma margem maior que a do líder em custo.' :
+            'O prêmio que os clientes aceitam (' + mil(pp) + ') não cobre mais a distância de custo (' + mil(dc) + '). Seria preciso um prêmio de ' + fmt(Math.max(0, precisa), 1) + '% para empatar a margem do líder em custo: é o risco que Porter destaca na p. 46.');
         } else if (tipo === 'dissuasor') {
-          var p = v('preco'), pd = v('pdiss');
-          out('preco', fmt(p)); out('pdiss', fmt(pd));
-          var mk = $('[data-marca="preco"]', w), md = $('[data-marca="pdiss"]', w);
-          if (mk) mk.style.left = p + '%';
-          if (md) md.style.left = pd + '%';
-          var vv = $('[data-out="vered"]', w);
-          if (vv) {
-            var dif = p - pd;
-            vv.className = 'veredito ' + (dif > 3 ? 'ruim' : (dif < -3 ? 'bom' : 'neutro'));
-            vv.textContent = dif > 3 ? 'Preço acima do preço dissuasivo: o entrante projeta lucro acima da média e tende a entrar. O ganho de hoje pode ser passageiro.' :
-              (dif < -3 ? 'Preço abaixo do preço dissuasivo: a entrada não compensa para o entrante. A ameaça de entrada é contida, ao custo de margens menores hoje.' :
-                'Preço próximo do ponto de equilíbrio: a decisão do entrante depende de detalhes e das expectativas sobre o futuro.');
-          }
+          // mensalidade por aluno; custo de quem já opera com escala = 95; remuneração normal do capital = 10
+          var p = v('preco'), barr = v('barr'), ret = v('ret'), CO = 95, RN = 10, E = 220;
+          var pdis = CO + RN + barr + ret, folg = p - pdis;
+          out('preco', 'R$ ' + fmt(p)); out('barr', 'R$ ' + fmt(barr)); out('ret', 'R$ ' + fmt(ret));
+          out('pdiss', 'R$ ' + fmt(pdis)); out('pos', 'R$ ' + fmt(p - ret)); out('cent', 'R$ ' + fmt(CO + barr));
+          out('folga', rs(folg)); out('lest', rs(p - CO - RN));
+          larg('[data-seg="op"]', 100 * CO / E); larg('[data-seg="rn"]', 100 * RN / E);
+          larg('[data-seg="br"]', 100 * barr / E); larg('[data-seg="rt"]', 100 * ret / E);
+          pos('[data-marca="preco"]', 100 * p / E);
+          vered(folg > 2 ? 'ruim' : (folg < -2 ? 'bom' : 'neutro'), folg > 2 ?
+            'O entrante entra. Mesmo depois da reação das academias atuais, ele espera cobrar R$ ' + fmt(p - ret) + ', o que paga a operação, a desvantagem de recém-chegado e a remuneração normal, e ainda sobram R$ ' + fmt(folg) + ' por aluno. O lucro alto de hoje atrai concorrência e tende a durar pouco.' :
+            (folg < -2 ? 'O entrante não entra: a mensalidade está abaixo do preço dissuasivo, e ele ficaria R$ ' + fmt(-folg) + ' por aluno abaixo da remuneração normal. As academias atuais abrem mão de parte da margem e, em troca, contêm a ameaça de entrada.' :
+              'Empate: a mensalidade está praticamente no preço dissuasivo. A decisão do entrante depende de detalhes e do que ele espera do futuro.'));
+          out('vered2', p < CO + RN ? 'Atenção: nessa mensalidade, nem as academias atuais têm a remuneração normal do capital.' :
+            'As academias atuais ganham ' + rs(p - CO - RN) + ' por aluno acima da remuneração normal.');
         }
       }
-      inputs.forEach(function (i) { i.addEventListener('input', calc); });
+      // cenários comentados: posicionam os controles e explicam o que observar
+      var cenTxt = $('[data-out="cen"]', w), cens = $$('[data-set]', w), viaCen = false;
+      cens.forEach(function (b) {
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          var o = JSON.parse(b.getAttribute('data-set'));
+          Object.keys(o).forEach(function (k) { var el = $('[name="' + k + '"]', w); if (el) el.value = o[k]; });
+          cens.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+          if (cenTxt) { cenTxt.hidden = false; cenTxt.classList.remove('apagado'); cenTxt.textContent = b.getAttribute('data-txt') || ''; }
+          viaCen = true; calc(); viaCen = false;
+        });
+      });
+      inputs.forEach(function (i) {
+        i.addEventListener('input', function () {
+          calc();
+          if (!viaCen) { cens.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); if (cenTxt) cenTxt.classList.add('apagado'); }
+        });
+      });
       calc();
     });
+  }
+
+  /* ---------- dicas (passar o mouse, focar ou tocar num termo) ---------- */
+  function iniciarDicas() {
+    var tip = null, atual = null;
+    function mostrar(el) {
+      if (!tip) { tip = document.createElement('div'); tip.id = 'ec-dica'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+      tip.textContent = el.getAttribute('data-dica'); tip.style.display = 'block';
+      var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      var x = Math.max(12, Math.min(window.innerWidth - tw - 12, r.left + r.width / 2 - tw / 2));
+      var y = r.top - th - 8; if (y < 70) y = r.bottom + 8;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px'; atual = el;
+    }
+    function esconder() { if (tip) tip.style.display = 'none'; atual = null; }
+    function alvo(e) { return e.target && e.target.closest ? e.target.closest('.dica[data-dica]') : null; }
+    document.addEventListener('mouseover', function (e) { var d = alvo(e); if (d) mostrar(d); });
+    document.addEventListener('mouseout', function (e) { var d = alvo(e); if (d && !d.contains(e.relatedTarget)) esconder(); });
+    document.addEventListener('focusin', function (e) { var d = alvo(e); if (d) mostrar(d); });
+    document.addEventListener('focusout', function (e) { if (alvo(e)) esconder(); });
+    document.addEventListener('click', function (e) { var d = alvo(e); if (d) { if (atual !== d) mostrar(d); } else if (atual) esconder(); });
+    window.addEventListener('scroll', esconder, { passive: true });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') esconder(); });
   }
 
   /* ---------- filtros dos casos ---------- */

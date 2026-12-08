@@ -43,7 +43,7 @@ assets/js/guia.js          window.EC: armazenamento, Meus dados, navegação, qu
 assets/js/diagnostico.js   window.DIAG: manual do cap. 1 (determinantes por força, passos, relatório)
 assets/js/estrategia.js    window.ESTR: manual do cap. 2 (alvo, vantagens, requisitos, meio-termo, defesas, riscos, plano, relatório)
 ferramentas/montar.py      monta e valida (ids únicos, âncoras, 1 data-ok por quiz, categorias, templates, citações longas)
-ferramentas/verificar.py   31 testes funcionais (21 do cap. 1, 10 do cap. 2) + capturas (1366px e 520px) no Edge headless via CDP
+ferramentas/verificar.py   32 testes funcionais (21 do cap. 1, 11 do cap. 2) + capturas (1366px e 520px) no Edge headless via CDP
 publicar.ps1               cria o repositório e ativa o Pages
 ```
 
@@ -70,7 +70,13 @@ Chaves no `localStorage`:
 - Reflexão: `textarea[data-refl]`.
 - Diagrama: `.fz[data-f]` mais `template[data-fz]`.
 - Matriz: `.mx-cel[data-q]` mais `template[data-mx]`.
-- Simuladores: `[data-widget=custofixo|etanol|dissuasor|piso|premio]`.
+- Simuladores: `[data-widget=custofixo|etanol|dissuasor|piso|premio]`. Decisão do professor: todo simulador é **guiado**, nunca só sliders. Ordem:
+  1. `.w-cena`: cartões `.wc` com a situação concreta (caso fictício, valores em R$) e a pergunta (`.wc.pergunta`);
+  2. `.w-cenarios`: botões `.w-cen[data-set='{"nome":valor}'][data-txt]`, que posicionam os controles e explicam o resultado em `p.w-cen-txt[data-out=cen][hidden]`. **O texto de cada cenário precisa bater com os números calculados**;
+  3. `.widget`: controles com `<small>` explicando cada um e o resultado em frases (`.w-rot`, `.w-frase`, `.veredito`);
+  4. `details.w-conta`: a conta passo a passo com os valores do momento;
+  5. `.w-licao`: o que isso mostra, com a página de Porter.
+- Dica em termo: `<span class="dica" tabindex="0" data-dica="...">termo</span>` (aparece ao passar o mouse, focar ou tocar).
 - Explorador com botões: `.forcas-bloco` com `.fz.fz-pol[data-f]` e `template[data-fz]` (o template pode conter SVG, como a curva em U `.curva-u` do cap. 2).
 
 **Capítulo novo.**
@@ -82,13 +88,13 @@ Chaves no `localStorage`:
 5. No hub, acrescente o progresso do capítulo no cartão do topo (o bloco `data-hub-cap="cap01"` precisa continuar sendo o primeiro, porque um teste depende disso).
 6. Acrescente testes e capturas do capítulo no `verificar.py`.
 
-**Mudou CSS ou JS:** suba `versao` em **todos** os `capitulo.json` e o `?v=` do `index.html` (hoje: 2), para não servir cache velho. Os capítulos compartilham `guia.css` e `guia.js`.
+**Mudou CSS ou JS:** suba `versao` em **todos** os `capitulo.json` e o `?v=` do `index.html` (hoje: 3), para não servir cache velho. Os capítulos compartilham `guia.css` e `guia.js`.
 
 ## Como validar
 
 ```
 python ferramentas/montar.py                  # precisa terminar em "OK"
-python ferramentas/verificar.py               # 31 testes; precisa terminar em "FALHAS: 0"
+python ferramentas/verificar.py               # 32 testes; precisa terminar em "FALHAS: 0"
 python ferramentas/verificar.py capturas      # + capturas em ./capturas (fora do git); demora mais de 10 min
 python ferramentas/verificar.py so-capturas   # só as capturas
 ```

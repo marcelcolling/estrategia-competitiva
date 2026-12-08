@@ -177,26 +177,49 @@
 </div>
 
 <div class="ativ" data-widget="dissuasor">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Ilustração: o preço frente ao preço dissuasivo</b><small>Modelo didático, sem dados reais</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Ilustração: o preço frente ao preço dissuasivo</b><small>Caso fictício, valores ilustrativos</small></div>
   <div class="ativ-corpo">
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Uma cidade média tem três academias de musculação. Elas cobram mensalidades parecidas e cada uma tem cerca de 800 alunos.</p></div>
+      <div class="wc"><h5>O entrante</h5><p>Um grupo de investidores estuda abrir a quarta academia. Antes de decidir, faz a conta: a mensalidade que vou conseguir cobrar paga tudo o que vou gastar para entrar e competir?</p></div>
+      <div class="wc"><h5>Números fixos do caso</h5><ul><li>Custo de operar, para quem já tem escala: <strong>R$ 95</strong> por aluno por mês.</li><li><span class="dica" tabindex="0" data-dica="O retorno que o dinheiro investido teria em outro negócio de risco parecido. É o piso competitivo do módulo 2 (p. 5): abaixo dele, ninguém investe.">Remuneração normal do capital</span>: <strong>R$ 10</strong> por aluno por mês.</li></ul></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Até que mensalidade as academias atuais podem cobrar sem atrair o entrante? Esse valor é o <span class="dica" tabindex="0" data-dica="Conceito de Porter (p. 14): o preço que equilibra exatamente o que o entrante espera ganhar com o que ele espera gastar para vencer as barreiras de entrada e enfrentar a retaliação.">preço de entrada dissuasivo</span>.</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"preco":150,"barr":5,"ret":0}' data-txt="Abrir uma academia é fácil e as atuais não costumam reagir. O preço dissuasivo fica quase no custo (R$ 110): qualquer lucro acima do normal atrai entrantes.">Cidade sem barreiras</button>
+      <button type="button" class="w-cen" data-set='{"preco":150,"barr":35,"ret":20}' data-txt="As academias atuais compram equipamentos mais barato, têm alunos fiéis e já responderam a novatos com promoções. O preço dissuasivo sobe para R$ 160: a mesma mensalidade de R$ 150, que antes atraía entrantes, agora os afasta.">Atuais fortes e agressivas</button>
+      <button type="button" class="w-cen" data-set='{"preco":190,"barr":20,"ret":15}' data-txt="As academias cobram caro e ganham muito hoje. Mas a mensalidade passa do preço dissuasivo e convida a entrada: Porter avisa que esse ganho tende a ser passageiro (p. 14).">Lucrar muito hoje</button>
+      <button type="button" class="w-cen" data-set='{"preco":135,"barr":20,"ret":15}' data-txt="As academias cobram um pouco abaixo do preço dissuasivo (R$ 140). Ganham menos por aluno do que poderiam, mas a entrada deixa de compensar.">Preço que segura a entrada</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Preço praticado pelos estabelecidos (índice) <output for="preco"></output></label>
-        <input type="range" name="preco" id="preco" min="10" max="90" value="65">
-        <label>Preço de entrada dissuasivo (índice) <output for="pdiss"></output></label>
-        <input type="range" name="pdiss" id="pdiss" min="10" max="90" value="50">
-        <p class="fonte-ref" style="margin-top:0.6rem !important">O preço dissuasivo sobe quando as barreiras ficam mais altas ou a retaliação esperada mais forte: o entrante só entra se o preço compensar esses custos.</p>
+        <label for="preco">Mensalidade cobrada hoje pelas academias <output for="preco"></output><small>A decisão das empresas já estabelecidas.</small></label>
+        <input type="range" name="preco" id="preco" min="80" max="200" step="5" value="150">
+        <label for="barr"><span class="dica" tabindex="0" data-dica="Características da indústria que deixam o recém-chegado em desvantagem: economias de escala, diferenciação, capital, custos de mudança, acesso a canais, vantagens de custo e política governamental (pp. 7–13).">Barreiras de entrada</span>: desvantagem do entrante <output for="barr"></output><small>Quanto a mais por aluno o novato gasta: sem escala, com equipamento mais caro e propaganda para conquistar alunos de quem já tem nome.</small></label>
+        <input type="range" name="barr" id="barr" min="0" max="60" step="5" value="20">
+        <label for="ret"><span class="dica" tabindex="0" data-dica="A reação que o entrante espera dos que já estão na indústria. É mais forte quando eles têm recursos, já reagiram antes, estão muito comprometidos com o negócio e o mercado cresce devagar (p. 14).">Retaliação esperada</span>: queda prevista na mensalidade <output for="ret"></output><small>Quanto o entrante espera que as academias atuais baixem o preço (promoções, matrícula grátis) quando ele abrir.</small></label>
+        <input type="range" name="ret" id="ret" min="0" max="50" step="5" value="15">
       </div>
       <div class="w-res">
-        <div style="position:relative;height:46px;margin:0.4rem 0 0.8rem">
-          <div style="position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:var(--papel-dim)"></div>
-          <div data-marca="pdiss" style="position:absolute;top:6px;width:3px;height:34px;background:var(--verde);transform:translateX(-1px)"></div>
-          <div data-marca="preco" style="position:absolute;top:12px;width:18px;height:22px;border-radius:5px;background:var(--azul);transform:translateX(-9px)"></div>
-        </div>
-        <p style="font-size:0.8rem !important;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;background:var(--azul);border-radius:3px"></span> preço praticado &nbsp; <span style="display:inline-block;width:3px;height:12px;background:var(--verde)"></span> preço dissuasivo</p>
+        <p class="w-rot">Preço de entrada dissuasivo</p>
+        <div class="big" data-out="pdiss"></div>
+        <div class="w-pilha" aria-hidden="true"><div class="camadas"><span class="seg-op" data-seg="op"></span><span class="seg-rn" data-seg="rn"></span><span class="seg-br" data-seg="br"></span><span class="seg-rt" data-seg="rt"></span></div><div class="marca" data-marca="preco"><i>mensalidade</i></div></div>
+        <div class="w-legenda"><span style="--c:#9aa6b8">custo de operar</span><span style="--c:var(--azul-graf)">remuneração normal</span><span style="--c:var(--amarelo)">barreiras</span><span style="--c:var(--laranja)">retaliação</span></div>
+        <p class="w-rot">A conta do entrante, por aluno</p>
+        <div class="w-frase"><p>Mensalidade depois da reação das atuais: <strong data-out="pos"></strong><br>Custo dele (operação + desvantagem): <strong data-out="cent"></strong><br>Sobra além da remuneração normal: <strong data-out="folga"></strong></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
+        <p data-out="vered2"></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <p>O preço dissuasivo soma tudo o que o entrante precisa cobrir para que entrar valha a pena:</p>
+      <span class="eq">Preço dissuasivo = custo de operar (R$ 95) + remuneração normal (R$ 10) + barreiras (<span data-out="barr"></span>) + retaliação (<span data-out="ret"></span>) = <strong data-out="pdiss"></strong></span>
+      <p>Na barra, cada cor é uma dessas parcelas, e o marcador azul é a mensalidade de hoje. Se o marcador passa do fim das cores, sobra lucro acima do normal mesmo depois da reação das atuais, e o entrante entra.</p>
+      <span class="eq">Sobra do entrante = mensalidade de hoje (<span data-out="preco"></span>) − preço dissuasivo (<span data-out="pdiss"></span>) = <strong data-out="folga"></strong></span>
+      <p>Simplificações: tudo por aluno e por mês, com a academia nova já funcionando. Na vida real, o entrante compara <strong>expectativas</strong> sobre o futuro, como Porter observa, e não só as condições de hoje.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 14).</strong> O preço dissuasivo sobe quando as barreiras ficam mais altas ou quando a retaliação esperada fica mais forte. As empresas estabelecidas escolhem: cobrar acima dele e lucrar mais hoje, atraindo entrantes, ou cobrar abaixo e manter a ameaça de entrada contida, com margens menores.</p></div>
   </div>
 </div>
 

@@ -298,7 +298,7 @@ def t_widgets(ws, base):
     a = ws.js("(function(){var w=document.querySelector('[data-widget=\"etanol\"]'),e=w.querySelector('[name=\"eta\"]');e.value='5.5';e.dispatchEvent(new Event('input'));return /migrar/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
     ws.js("location.hash='m-entrada'")
     time.sleep(0.3)
-    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"dissuasor\"]'),p=w.querySelector('[name=\"preco\"]');p.value='20';p.dispatchEvent(new Event('input'));return /abaixo/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"dissuasor\"]'),p=w.querySelector('[name=\"preco\"]');p.value='120';p.dispatchEvent(new Event('input'));return /abaixo/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
     return a and b
 
 
@@ -420,15 +420,15 @@ def t2_quiz(ws, base):
 def t2_piso(ws, base):
     ir(ws, "c-forcas")
     return ws.js("(function(){var w=document.querySelector('[data-widget=\"piso\"]'),p=w.querySelector('[name=\"press\"]');p.value='100';p.dispatchEvent(new Event('input'));"
-                 "return w.querySelector('[data-out=\"preco\"]').textContent==='88,0'&&w.querySelector('[data-out=\"m_c1\"]').textContent==='18,0'&&/prejuízo/.test(w.querySelector('[data-out=\"m_c3\"]').textContent)})()")
+                 "return w.querySelector('[data-out=\"preco\"]').textContent==='88,0'&&w.querySelector('[data-out=\"m_c1\"]').textContent==='R$ 18,0'&&w.querySelector('[data-out=\"m_c3\"]').textContent==='−R$ 12,0'})()")
 
 
 @teste("cap. 2: simulador do prêmio de preço (p. 46)")
 def t2_premio(ws, base):
     ir(ws, "rs-dif")
     a = ws.js("/compensa/.test(document.querySelector('[data-widget=\"premio\"] [data-out=\"vered\"]').textContent)")
-    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"premio\"]'),c=w.querySelector('[name=\"cd\"]'),r=w.querySelector('[name=\"pr\"]');c.value='150';r.value='10';c.dispatchEvent(new Event('input'));r.dispatchEvent(new Event('input'));"
-              "return /grande demais/.test(w.querySelector('[data-out=\"vered\"]').textContent)&&w.querySelector('[data-out=\"precisa\"]').textContent==='45,5%'})()")
+    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"premio\"]'),c=w.querySelector('[name=\"cd\"]'),r=w.querySelector('[name=\"pr\"]');c.value='60';r.value='10';c.dispatchEvent(new Event('input'));r.dispatchEvent(new Event('input'));"
+              "return /não cobre/.test(w.querySelector('[data-out=\"vered\"]').textContent)&&w.querySelector('[data-out=\"precisa\"]').textContent==='45,5%'})()")
     return a and b
 
 
@@ -485,6 +485,18 @@ def t2_hub(ws, base):
     time.sleep(0.4)
     abrir(ws, base, "/index.html")
     return ws.js("/1 de 12/.test(document.querySelector('[data-hub-cap=\"cap02\"] [data-hub-txt]').textContent) && /3 análises de estratégia/.test(document.querySelector('[data-hub-estr]').textContent) && !!document.querySelector('a.cap.ativo[href=\"capitulos/cap-02.html\"]')")
+
+
+@teste("simuladores: cenário comentado posiciona os controles e explica; dica aparece no termo")
+def t2_cenarios(ws, base):
+    abrir(ws, base, CAP2)
+    ir(ws, "c-forcas")
+    a = ws.js("(function(){var w=document.querySelector('[data-widget=\"piso\"]');var b=[].filter.call(w.querySelectorAll('.w-cen'),function(x){return /quase/.test(x.textContent)})[0];b.click();"
+              "var t=w.querySelector('[data-out=\"cen\"]');return w.querySelector('[data-out=\"preco\"]').textContent==='74,0'&&!t.hidden&&/distância/.test(t.textContent)&&b.classList.contains('on')})()")
+    b = ws.js("(function(){var w=document.querySelector('[data-widget=\"piso\"]'),p=w.querySelector('[name=\"press\"]');p.value='50';p.dispatchEvent(new Event('input'));"
+              "return !w.querySelector('.w-cen.on')&&w.querySelector('[data-out=\"cen\"]').classList.contains('apagado')})()")
+    c = ws.js("(function(){var d=document.querySelector('#m-custo .dica[data-dica]');d.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));var t=document.getElementById('ec-dica');return !!t&&t.style.display==='block'&&t.textContent.length>20})()")
+    return (a is True and b is True and c is True) or [a, b, c]
 
 
 @teste("cap. 2: sem rolagem horizontal em 520px")

@@ -43,28 +43,53 @@
 </div>
 
 <div class="ativ" data-widget="piso">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: até onde o comprador consegue empurrar o preço?</b><small>Ilustração nossa do argumento da p. 36</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: até onde o comprador consegue empurrar o preço?</b><small>Caso fictício, ilustração do argumento da p. 36</small></div>
   <div class="ativ-corpo">
-    <p>Três concorrentes vendem o mesmo produto. Sem pressão, o preço seria 120. Ajuste o custo de cada um e a força dos compradores. Veja a margem de cada concorrente.</p>
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Uma grande rede de supermercados compra embalagens de três fabricantes. O produto dos três é igual. Sem negociação, o preço seria <strong>R$ 120 por milheiro</strong>.</p></div>
+      <div class="wc"><h5>Os fabricantes</h5><ul><li><strong>Líder em custo:</strong> fábrica grande e moderna, o menor custo.</li><li><strong>Concorrente B:</strong> o segundo mais eficiente.</li><li><strong>Concorrente C:</strong> o de custo mais alto.</li></ul></div>
+      <div class="wc"><h5>O comprador</h5><p>A rede é um <span class="dica" tabindex="0" data-dica="Pelo Capítulo 1 (pp. 24–27), o comprador tem poder quando compra grandes volumes, o produto é padronizado, ele conhece os custos dos fornecedores e pode trocar de fornecedor sem custo.">comprador poderoso</span>: compra muito, conhece os custos e ameaça trocar de fornecedor a cada negociação.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Até onde a rede consegue derrubar o preço? E quem ainda lucra quando ela aperta ao máximo?</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"c1":70,"c2":88,"c3":100,"press":0}' data-txt="A rede não negocia e paga R$ 120. Os três fabricantes lucram, mesmo o de custo mais alto.">Comprador fraco</button>
+      <button type="button" class="w-cen" data-set='{"c1":70,"c2":88,"c3":100,"press":100}' data-txt="A rede usa toda a sua força. O preço cai até R$ 88, o custo do concorrente B: B empata, C passa a perder dinheiro, e o líder em custo ainda ganha R$ 18 por milheiro.">Comprador poderoso</button>
+      <button type="button" class="w-cen" data-set='{"c1":70,"c2":74,"c3":100,"press":100}' data-txt="Agora B é quase tão eficiente quanto o líder (R$ 74 contra R$ 70). Com a mesma pressão, o preço cai a R$ 74 e o líder fica com só R$ 4. O custo do líder não mudou: o que encolheu foi a distância até o segundo colocado.">B quase tão eficiente quanto o líder</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Custo do líder em custo <output for="c1"></output></label><input type="range" name="c1" id="w-c1" min="50" max="110" value="70">
-        <label>Custo do concorrente B <output for="c2"></output></label><input type="range" name="c2" id="w-c2" min="50" max="115" value="88">
-        <label>Custo do concorrente C <output for="c3"></output></label><input type="range" name="c3" id="w-c3" min="50" max="118" value="100">
-        <label>Pressão dos compradores <output for="press"></output></label><input type="range" name="press" id="w-press" min="0" max="100" value="60">
+        <label for="w-c1">Custo do líder em custo (por milheiro) <output for="c1"></output></label><input type="range" name="c1" id="w-c1" min="50" max="110" value="70">
+        <label for="w-c2">Custo do concorrente B <output for="c2"></output></label><input type="range" name="c2" id="w-c2" min="50" max="115" value="88">
+        <label for="w-c3">Custo do concorrente C <output for="c3"></output></label><input type="range" name="c3" id="w-c3" min="50" max="118" value="100">
+        <label for="w-press">Poder de negociação da rede <output for="press"></output><small>0% = a rede aceita R$ 120. 100% = ela usa toda a sua força.</small></label><input type="range" name="press" id="w-press" min="0" max="100" value="60">
       </div>
       <div class="w-res">
-        <p><strong>Preço resultante: <span data-out="preco"></span></strong></p>
-        <p><strong>Margem por unidade</strong></p>
+        <p class="w-rot">Preço negociado</p>
+        <div class="big">R$ <span data-out="preco"></span></div>
+        <div class="w-regua" aria-hidden="true"><div class="linha"></div>
+          <div class="custo" data-marca="c1" style="background:var(--verde)"><b style="color:var(--verde-ink)">Líder</b></div>
+          <div class="custo" data-marca="c2" style="background:var(--azul-graf);top:22px"><b style="color:#1d5fae;top:auto;bottom:-34px">B</b></div>
+          <div class="custo" data-marca="c3" style="background:var(--laranja)"><b style="color:var(--laranja-ink)">C</b></div>
+          <div class="preco" data-marca="preco">preço</div></div>
+        <p class="w-legenda" style="margin-top:0.6rem !important">Na régua: o preço (azul) e o custo de cada fabricante. Quem fica à direita do preço tem custo maior que o preço.</p>
+        <p class="w-rot">Margem por milheiro</p>
         <div class="w-barras">
           <div class="w-barra"><span>Líder em custo</span><span class="trilho"><span class="cor-c" data-barra="m_c1"></span></span><b data-out="m_c1"></b></div>
           <div class="w-barra"><span>Concorrente B</span><span class="trilho"><span class="cor-a" data-barra="m_c2"></span></span><b data-out="m_c2"></b></div>
           <div class="w-barra"><span>Concorrente C</span><span class="trilho"><span class="cor-b" data-barra="m_c3"></span></span><b data-out="m_c3"></b></div>
         </div>
-        <p style="font-size:0.82rem !important;color:var(--muted)">Hipótese simplificada: a pressão dos compradores leva o preço de 120 até, no máximo, o custo do segundo concorrente mais eficiente.</p>
+        <div class="w-frase"><p>Líder em custo: <span data-out="st_c1"></span><br>Concorrente B: <span data-out="st_c2"></span><br>Concorrente C: <span data-out="st_c3"></span></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Por que o preço para no custo do segundo mais eficiente?</summary><div>
+      <p>A força da rede vem da <strong>ameaça de trocar de fornecedor</strong>. Ela pode exigir um real a menos, depois outro, enquanto houver pelo menos dois fabricantes dispostos a vender.</p>
+      <p>Quando o preço chega ao custo do concorrente B (<span data-out="piso2"></span>), B prefere deixar de vender a perder dinheiro. Só sobraria o líder, e a rede perderia a ameaça de troca: o preço não cai mais. Nesse ponto, o líder ainda lucra a diferença entre o custo de B e o seu.</p>
+      <span class="eq">Preço = 120 − poder de negociação × (120 − custo do 2º mais eficiente)</span>
+      <p>Neste momento, a rede tirou <strong data-out="queda"></strong> do preço inicial. Simplificação nossa: na vida real, o preço também depende de volume, prazo e serviço.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 36).</strong> O comprador poderoso só consegue empurrar o preço até o nível do próximo concorrente mais eficiente. A proteção do líder em custo não vem de ter custo baixo em si, e sim da <strong>distância</strong> entre o seu custo e o do segundo colocado. Compare os cenários "Comprador poderoso" e "B quase tão eficiente".</p></div>
   </div>
 </div>
 

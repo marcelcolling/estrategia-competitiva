@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/guia.css?v=2">
+<link rel="stylesheet" href="../assets/css/guia.css?v=3">
 </head>
 <body data-cap="cap02">
 <header class="topo">
@@ -260,28 +260,53 @@
 </div>
 
 <div class="ativ" data-widget="piso">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: até onde o comprador consegue empurrar o preço?</b><small>Ilustração nossa do argumento da p. 36</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: até onde o comprador consegue empurrar o preço?</b><small>Caso fictício, ilustração do argumento da p. 36</small></div>
   <div class="ativ-corpo">
-    <p>Três concorrentes vendem o mesmo produto. Sem pressão, o preço seria 120. Ajuste o custo de cada um e a força dos compradores. Veja a margem de cada concorrente.</p>
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Uma grande rede de supermercados compra embalagens de três fabricantes. O produto dos três é igual. Sem negociação, o preço seria <strong>R$ 120 por milheiro</strong>.</p></div>
+      <div class="wc"><h5>Os fabricantes</h5><ul><li><strong>Líder em custo:</strong> fábrica grande e moderna, o menor custo.</li><li><strong>Concorrente B:</strong> o segundo mais eficiente.</li><li><strong>Concorrente C:</strong> o de custo mais alto.</li></ul></div>
+      <div class="wc"><h5>O comprador</h5><p>A rede é um <span class="dica" tabindex="0" data-dica="Pelo Capítulo 1 (pp. 24–27), o comprador tem poder quando compra grandes volumes, o produto é padronizado, ele conhece os custos dos fornecedores e pode trocar de fornecedor sem custo.">comprador poderoso</span>: compra muito, conhece os custos e ameaça trocar de fornecedor a cada negociação.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Até onde a rede consegue derrubar o preço? E quem ainda lucra quando ela aperta ao máximo?</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"c1":70,"c2":88,"c3":100,"press":0}' data-txt="A rede não negocia e paga R$ 120. Os três fabricantes lucram, mesmo o de custo mais alto.">Comprador fraco</button>
+      <button type="button" class="w-cen" data-set='{"c1":70,"c2":88,"c3":100,"press":100}' data-txt="A rede usa toda a sua força. O preço cai até R$ 88, o custo do concorrente B: B empata, C passa a perder dinheiro, e o líder em custo ainda ganha R$ 18 por milheiro.">Comprador poderoso</button>
+      <button type="button" class="w-cen" data-set='{"c1":70,"c2":74,"c3":100,"press":100}' data-txt="Agora B é quase tão eficiente quanto o líder (R$ 74 contra R$ 70). Com a mesma pressão, o preço cai a R$ 74 e o líder fica com só R$ 4. O custo do líder não mudou: o que encolheu foi a distância até o segundo colocado.">B quase tão eficiente quanto o líder</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Custo do líder em custo <output for="c1"></output></label><input type="range" name="c1" id="w-c1" min="50" max="110" value="70">
-        <label>Custo do concorrente B <output for="c2"></output></label><input type="range" name="c2" id="w-c2" min="50" max="115" value="88">
-        <label>Custo do concorrente C <output for="c3"></output></label><input type="range" name="c3" id="w-c3" min="50" max="118" value="100">
-        <label>Pressão dos compradores <output for="press"></output></label><input type="range" name="press" id="w-press" min="0" max="100" value="60">
+        <label for="w-c1">Custo do líder em custo (por milheiro) <output for="c1"></output></label><input type="range" name="c1" id="w-c1" min="50" max="110" value="70">
+        <label for="w-c2">Custo do concorrente B <output for="c2"></output></label><input type="range" name="c2" id="w-c2" min="50" max="115" value="88">
+        <label for="w-c3">Custo do concorrente C <output for="c3"></output></label><input type="range" name="c3" id="w-c3" min="50" max="118" value="100">
+        <label for="w-press">Poder de negociação da rede <output for="press"></output><small>0% = a rede aceita R$ 120. 100% = ela usa toda a sua força.</small></label><input type="range" name="press" id="w-press" min="0" max="100" value="60">
       </div>
       <div class="w-res">
-        <p><strong>Preço resultante: <span data-out="preco"></span></strong></p>
-        <p><strong>Margem por unidade</strong></p>
+        <p class="w-rot">Preço negociado</p>
+        <div class="big">R$ <span data-out="preco"></span></div>
+        <div class="w-regua" aria-hidden="true"><div class="linha"></div>
+          <div class="custo" data-marca="c1" style="background:var(--verde)"><b style="color:var(--verde-ink)">Líder</b></div>
+          <div class="custo" data-marca="c2" style="background:var(--azul-graf);top:22px"><b style="color:#1d5fae;top:auto;bottom:-34px">B</b></div>
+          <div class="custo" data-marca="c3" style="background:var(--laranja)"><b style="color:var(--laranja-ink)">C</b></div>
+          <div class="preco" data-marca="preco">preço</div></div>
+        <p class="w-legenda" style="margin-top:0.6rem !important">Na régua: o preço (azul) e o custo de cada fabricante. Quem fica à direita do preço tem custo maior que o preço.</p>
+        <p class="w-rot">Margem por milheiro</p>
         <div class="w-barras">
           <div class="w-barra"><span>Líder em custo</span><span class="trilho"><span class="cor-c" data-barra="m_c1"></span></span><b data-out="m_c1"></b></div>
           <div class="w-barra"><span>Concorrente B</span><span class="trilho"><span class="cor-a" data-barra="m_c2"></span></span><b data-out="m_c2"></b></div>
           <div class="w-barra"><span>Concorrente C</span><span class="trilho"><span class="cor-b" data-barra="m_c3"></span></span><b data-out="m_c3"></b></div>
         </div>
-        <p style="font-size:0.82rem !important;color:var(--muted)">Hipótese simplificada: a pressão dos compradores leva o preço de 120 até, no máximo, o custo do segundo concorrente mais eficiente.</p>
+        <div class="w-frase"><p>Líder em custo: <span data-out="st_c1"></span><br>Concorrente B: <span data-out="st_c2"></span><br>Concorrente C: <span data-out="st_c3"></span></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Por que o preço para no custo do segundo mais eficiente?</summary><div>
+      <p>A força da rede vem da <strong>ameaça de trocar de fornecedor</strong>. Ela pode exigir um real a menos, depois outro, enquanto houver pelo menos dois fabricantes dispostos a vender.</p>
+      <p>Quando o preço chega ao custo do concorrente B (<span data-out="piso2"></span>), B prefere deixar de vender a perder dinheiro. Só sobraria o líder, e a rede perderia a ameaça de troca: o preço não cai mais. Nesse ponto, o líder ainda lucra a diferença entre o custo de B e o seu.</p>
+      <span class="eq">Preço = 120 − poder de negociação × (120 − custo do 2º mais eficiente)</span>
+      <p>Neste momento, a rede tirou <strong data-out="queda"></strong> do preço inicial. Simplificação nossa: na vida real, o preço também depende de volume, prazo e serviço.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 36).</strong> O comprador poderoso só consegue empurrar o preço até o nível do próximo concorrente mais eficiente. A proteção do líder em custo não vem de ter custo baixo em si, e sim da <strong>distância</strong> entre o seu custo e o do segundo colocado. Compare os cenários "Comprador poderoso" e "B quase tão eficiente".</p></div>
   </div>
 </div>
 
@@ -991,26 +1016,47 @@
 </div>
 
 <div class="ativ" data-widget="premio">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: o prêmio de preço ainda paga a diferenciação?</b><small>Ilustração nossa do primeiro risco (p. 46)</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Simulador: o prêmio de preço ainda paga a diferenciação?</b><small>Caso fictício, ilustração dos riscos da p. 46</small></div>
   <div class="ativ-corpo">
-    <p>O líder em custo tem custo 100 e vende por 110 (margem de 10). A empresa diferenciada tem custo maior e cobra um prêmio sobre o preço do líder. Aumente o custo dela e veja até onde o prêmio aceito pelos clientes cobre a diferença.</p>
+    <div class="w-cena">
+      <div class="wc"><h5>O líder em custo</h5><p>Duas marcas vendem motos grandes. A <strong>Marca Custo</strong> é a líder em custo: cada moto custa <strong>R$ 40 mil</strong> para fazer e é vendida por <strong>R$ 44 mil</strong>. Margem: R$ 4 mil por moto.</p></div>
+      <div class="wc"><h5>A diferenciada</h5><p>A <strong>Marca Estilo</strong> tem design próprio, rede de oficinas e uma marca querida. Isso custa mais caro, e ela cobra um <span class="dica" tabindex="0" data-dica="Quanto o cliente aceita pagar a mais pelo produto diferenciado, em comparação com o do líder em custo. Aqui, em % sobre os R$ 44 mil da Marca Custo.">prêmio de preço</span> sobre os R$ 44 mil.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>Até quando os clientes pagam a diferença? Porter lembra que a diferenciação costuma sustentar só uma certa diferença de preço (p. 46).</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"cd":47,"pr":20}' data-txt="O diferencial custa R$ 7 mil a mais por moto, e os clientes pagam R$ 8,8 mil a mais (20%). A Marca Estilo ganha R$ 5,8 mil por moto, mais que a Marca Custo.">Diferenciação saudável</button>
+      <button type="button" class="w-cen" data-set='{"cd":58,"pr":20}' data-txt="Risco 1: a diferença de custo fica grande demais. Por desatenção ou tecnologia ultrapassada, o custo da Marca Estilo sobe para R$ 58 mil. Os clientes continuam pagando 20% a mais, mas isso já não cobre a distância de custo.">Risco 1: o custo descola</button>
+      <button type="button" class="w-cen" data-set='{"cd":47,"pr":8}' data-txt="Risco 2: os compradores ficam mais experientes e passam a dar menos valor ao diferencial. Só aceitam pagar 8% a mais. O custo não mudou, mas a margem da Marca Estilo cai abaixo da do líder em custo.">Risco 2: clientes mais sofisticados</button>
+      <button type="button" class="w-cen" data-set='{"cd":47,"pr":5}' data-txt="Risco 3: os concorrentes copiam parte do design e dos serviços. O diferencial percebido encolhe e o prêmio aceito cai para 5%. A Marca Estilo passa a perder dinheiro em cada moto.">Risco 3: imitação</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Custo unitário da empresa diferenciada <output for="cd"></output></label><input type="range" name="cd" id="w-cd" min="100" max="160" value="118">
-        <label>Prêmio que os clientes aceitam pagar <output for="pr"></output></label><input type="range" name="pr" id="w-pr" min="0" max="40" value="20">
+        <label for="w-cd">Custo para fazer uma moto da Marca Estilo <output for="cd"></output><small>A Marca Custo gasta R$ 40 mil. A diferença é o custo de ter o diferencial.</small></label><input type="range" name="cd" id="w-cd" min="40" max="64" step="0.5" value="47">
+        <label for="w-pr">Prêmio que os clientes aceitam pagar <output for="pr"></output><small>Quanto acima dos R$ 44 mil da Marca Custo eles ainda compram a Marca Estilo.</small></label><input type="range" name="pr" id="w-pr" min="0" max="40" value="20">
       </div>
       <div class="w-res">
-        <p><strong>Preço da diferenciada: <span data-out="pd"></span></strong></p>
-        <p><strong>Margem por unidade</strong></p>
+        <p class="w-rot">O diferencial se paga?</p>
         <div class="w-barras">
-          <div class="w-barra"><span>Diferenciada</span><span class="trilho"><span class="cor-a" data-barra="md"></span></span><b data-out="md"></b></div>
-          <div class="w-barra"><span>Líder em custo</span><span class="trilho"><span class="cor-c" data-barra="ml"></span></span><b data-out="ml"></b></div>
+          <div class="w-barra"><span><span class="dica" tabindex="0" data-dica="Quanto a mais a Marca Estilo gasta por moto em relação à Marca Custo.">Distância de custo</span></span><span class="trilho"><span class="cor-b" data-barra="dc"></span></span><b data-out="dc"></b></div>
+          <div class="w-barra"><span>Prêmio pago</span><span class="trilho"><span class="cor-a" data-barra="pp"></span></span><b data-out="pp"></b></div>
         </div>
-        <p>Prêmio necessário para empatar a margem: <strong data-out="precisa"></strong></p>
-        <p style="font-size:0.82rem !important;color:var(--muted)">Hipótese simplificada: a diferenciada vende o mesmo volume; na prática, um prêmio maior também afasta clientes.</p>
+        <p class="w-rot">Margem por moto</p>
+        <div class="w-barras">
+          <div class="w-barra"><span>Marca Estilo</span><span class="trilho"><span class="cor-a" data-barra="md"></span></span><b data-out="md"></b></div>
+          <div class="w-barra"><span>Marca Custo</span><span class="trilho"><span class="cor-c" data-barra="ml"></span></span><b data-out="ml"></b></div>
+        </div>
+        <div class="w-frase"><p>Preço da Marca Estilo: <strong data-out="pd"></strong><br>Prêmio necessário para empatar a margem do líder: <strong data-out="precisa"></strong></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <span class="eq">Preço da Marca Estilo = R$ 44 mil × (1 + prêmio) = <strong data-out="pd"></strong></span>
+      <span class="eq">Margem da Marca Estilo = preço − custo (<span data-out="cd"></span>) = <strong data-out="md"></strong></span>
+      <p>A Marca Estilo ganha mais por moto que a Marca Custo enquanto o <strong>prêmio pago</strong> for maior que a <strong>distância de custo</strong>; se os dois forem iguais, as margens empatam. Por isso as duas barras de cima estão lado a lado: basta compará-las.</p>
+      <p>Simplificação nossa: as duas marcas vendem o mesmo número de motos. Na vida real, um prêmio maior também afasta parte dos clientes.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 46).</strong> Os três riscos da diferenciação atacam a mesma conta por lados diferentes: o custo que descola aumenta a distância de custo; compradores mais sofisticados e a imitação reduzem o prêmio. Foi assim que a Kawasaki e outros fabricantes japoneses, oferecendo grande economia aos compradores, atacaram fabricantes diferenciados de motos grandes.</p></div>
   </div>
 </div>
 
@@ -1415,7 +1461,7 @@
     </div>
   </main>
 </div>
-<script src="../assets/js/guia.js?v=2"></script>
-<script src="../assets/js/estrategia.js?v=2"></script>
+<script src="../assets/js/guia.js?v=3"></script>
+<script src="../assets/js/estrategia.js?v=3"></script>
 </body>
 </html>

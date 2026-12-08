@@ -10,21 +10,46 @@
 </div>
 
 <div class="ativ" data-widget="etanol">
-  <div class="ativ-cab"><span class="ic">✎</span><b>Exemplo atual: o teto do etanol</b><small>Ilustração com a regra prática dos 70%</small></div>
+  <div class="ativ-cab"><span class="ic">✎</span><b>Exemplo atual: o teto do etanol</b><small>Valores ilustrativos · regra prática dos 70%</small></div>
   <div class="ativ-corpo">
-    <p>Para o motorista com carro flex, etanol e gasolina cumprem a mesma função. Como o etanol rende menos por litro, a regra prática diz que ele só compensa se custar até cerca de 70% do preço da gasolina (o número exato varia de carro para carro). Para a indústria do etanol, o preço da gasolina funciona como o <strong>teto</strong> de que Porter fala.</p>
+    <div class="w-cena">
+      <div class="wc"><h5>A situação</h5><p>Quem tem carro flex escolhe, a cada abastecimento, entre etanol e gasolina. Para o motorista, os dois cumprem a mesma função: fazer o carro andar.</p></div>
+      <div class="wc"><h5>Por que 70%?</h5><p>O etanol tem menos energia por litro: o carro roda cerca de 30% menos com ele (o número exato varia de carro para carro). Por isso o etanol só compensa se o litro custar até uns 70% do litro da gasolina.</p></div>
+      <div class="wc pergunta"><h5>A pergunta</h5><p>O que limita o preço que as usinas de etanol conseguem cobrar? Não são só os custos delas nem a disputa entre elas: é o preço do <span class="dica" tabindex="0" data-dica="Produto de outra indústria que cumpre a mesma função para o cliente (p. 23). Para o motorista flex, a gasolina é o substituto do etanol, e vice-versa.">substituto</span>, a gasolina.</p></div>
+    </div>
+    <div class="w-cenarios" role="group" aria-label="Cenários comentados"><span>Experimente:</span>
+      <button type="button" class="w-cen" data-set='{"gas":5.70,"eta":4.10,"lim":70,"kml":12}' data-txt="O petróleo cai e a gasolina baixa R$ 0,50. Nada mudou nas usinas, mas o teto do etanol desceu junto (para R$ 3,99), e o mesmo etanol de R$ 4,10 deixou de compensar. Quem define o limite é o substituto.">A gasolina fica mais barata</button>
+      <button type="button" class="w-cen" data-set='{"gas":6.20,"eta":4.60,"lim":70,"kml":12}' data-txt="Na entressafra da cana, há menos etanol e o preço sobe. Logo passa do teto, e os motoristas trocam de combustível. É o que Porter diz dos bons tempos: o substituto limita a bonança (p. 23).">Entressafra: o etanol encarece</button>
+      <button type="button" class="w-cen" data-set='{"gas":6.20,"eta":3.70,"lim":70,"kml":12}' data-txt="Safra cheia, etanol barato. Ele fica bem abaixo do teto, e os motoristas flex preferem etanol. Ainda assim, as usinas não podem subir o preço além de R$ 4,34 sem perder esses clientes.">Safra cheia</button>
+      <button type="button" class="w-cen" data-set='{"gas":6.20,"eta":4.50,"lim":74,"kml":12}' data-txt="Um motor que aproveita melhor o etanol (rende 74% da gasolina, e não 70%) sobe o teto para R$ 4,59. Com 70%, o etanol a R$ 4,50 não compensaria; com 74%, compensa. Melhorar a relação preço-desempenho é a forma de a indústria afastar o substituto.">Motor que rende mais com etanol</button>
+    </div>
+    <p class="w-cen-txt" data-out="cen" hidden></p>
     <div class="widget">
       <div class="w-ctrl">
-        <label>Preço da gasolina (R$/litro) <output for="gas"></output></label><input type="range" name="gas" id="gas" min="4" max="8" step="0.05" value="6.20">
-        <label>Preço do etanol (R$/litro) <output for="eta"></output></label><input type="range" name="eta" id="eta" min="2.5" max="6" step="0.05" value="4.10">
-        <label>Limite de rendimento do carro <output for="lim"></output></label><input type="range" name="lim" id="lim" min="65" max="75" step="1" value="70">
+        <label for="gas">Preço da gasolina (R$/litro) <output for="gas"></output><small>Definido fora da indústria do etanol: petróleo, câmbio, impostos.</small></label><input type="range" name="gas" id="gas" min="4" max="8" step="0.05" value="6.20">
+        <label for="eta">Preço do etanol (R$/litro) <output for="eta"></output><small>O preço que a indústria do etanol consegue cobrar.</small></label><input type="range" name="eta" id="eta" min="2.5" max="6" step="0.05" value="4.10">
+        <label for="kml">Quanto o carro roda com 1 litro de gasolina <output for="kml"></output><small>Muda o custo por quilômetro, mas não a comparação entre os dois.</small></label><input type="range" name="kml" id="kml" min="8" max="16" step="0.5" value="12">
+        <label for="lim"><span class="dica" tabindex="0" data-dica="Quanto o carro roda com etanol em comparação com a gasolina. 70% quer dizer: se faz 12 km com 1 litro de gasolina, faz 8,4 km com 1 litro de etanol.">Rendimento do etanol</span> em relação à gasolina <output for="lim"></output><small>Com etanol, o carro faz <span data-out="kmle"></span>.</small></label><input type="range" name="lim" id="lim" min="65" max="75" step="1" value="70">
       </div>
       <div class="w-res">
-        <p>Etanol ÷ gasolina</p><div class="big" data-out="razao"></div>
-        <p>Teto de preço do etanol imposto pela gasolina: <strong data-out="teto"></strong></p>
+        <p class="w-rot">Quanto custa rodar 100 km</p>
+        <div class="w-barras">
+          <div class="w-barra"><span>Com gasolina</span><span class="trilho"><span class="cor-b" data-barra="cg"></span></span><b data-out="cg"></b></div>
+          <div class="w-barra"><span>Com etanol</span><span class="trilho"><span class="cor-c" data-barra="ce"></span></span><b data-out="ce"></b></div>
+        </div>
+        <p class="w-rot"><span class="dica" tabindex="0" data-dica="O preço máximo do etanol antes que o motorista flex passe para a gasolina: preço da gasolina × rendimento do etanol.">Teto de preço do etanol</span></p>
+        <div class="big" data-out="teto"></div>
+        <div class="w-frase"><p>O etanol custa <strong data-out="razao"></strong> do preço da gasolina. Hoje, <span data-out="folga"></span></p></div>
         <p><span class="veredito" data-out="vered"></span></p>
       </div>
     </div>
+    <details class="w-conta"><summary>Como a conta é feita</summary><div>
+      <span class="eq">Com gasolina: 100 km ÷ <span data-out="kml"></span> × <span data-out="gas"></span> = <strong data-out="cg"></strong></span>
+      <span class="eq">Com etanol: 100 km ÷ <span data-out="kmle"></span> × <span data-out="eta"></span> = <strong data-out="ce"></strong></span>
+      <span class="eq">Teto = preço da gasolina (<span data-out="gas"></span>) × rendimento (<span data-out="lim"></span>) = <strong data-out="teto"></strong></span>
+      <p>O teto é o preço do etanol que deixa os dois custos por quilômetro iguais. Repare que ele não depende de quanto o carro roda (o controle "km/l" muda os dois custos na mesma proporção): depende só do preço do substituto e do rendimento.</p>
+    </div></details>
+    <div class="w-licao"><span class="chave-ic">!</span><p><strong>O que isso mostra (p. 23).</strong> Os substitutos põem um teto no preço da indústria, e o teto se move com o preço do substituto, mesmo que nada mude dentro da indústria. Quanto melhor a relação preço-desempenho do substituto, mais baixo e mais firme é o teto. Para subi-lo, a indústria precisa melhorar o próprio desempenho.</p></div>
     <p class="fonte-ref" style="margin-top:0.8rem !important">Valores ilustrativos. O ponto não é o cálculo do motorista: é que, quando o substituto é tão próximo, a indústria perde quase toda a liberdade de preço.</p>
   </div>
 </div>
