@@ -34,6 +34,7 @@ assets/js/concorrentes.js  manual do capítulo 3 (análise de um concorrente)
 ferramentas/montar.py      monta os capítulos e confere links, questões e citações
 ferramentas/verificar.py   testes no navegador (Edge headless) e capturas de tela
 publicar.ps1               cria o repositório e ativa o GitHub Pages
+.github/workflows/publicar.yml  monta os capítulos e publica no Pages a cada commit
 ```
 
 Para regerar os capítulos e testar:

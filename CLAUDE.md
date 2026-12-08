@@ -10,7 +10,7 @@ O formato (site estático, um módulo por vez, mapa de aprendizagem, identidade 
 |---|---|
 | Repositório local | `...\Documentos\ESTRATÉGIA\PORTER - COMPETITIVE STRATEGY` (git, branch `main`) |
 | GitHub | https://github.com/marcelcolling/estrategia-competitiva (público) |
-| Site (GitHub Pages) | https://marcelcolling.github.io/estrategia-competitiva/ (publica sozinho a cada `git push`, cerca de 1 min) |
+| Site (GitHub Pages) | https://marcelcolling.github.io/estrategia-competitiva/ (a cada commit na `main`, a Action `.github/workflows/publicar.yml` roda o `montar.py` e publica em 1 a 2 min; se a validação falhar, nada é publicado) |
 | PDF do livro | `...\Documentos\ESTRATÉGIA\01 PORTER - COMPETITIVE STRATEGY.pdf` (pasta acima). **Nunca publicar nem linkar.** É digitalizado (sem texto): a página do PDF é a do livro + 29 (cap. 1 = pp. 3–33; cap. 2 = pp. 34–46; cap. 3 = pp. 47–74). Para conferir um trecho, renderize a página com `pymupdf` numa pasta temporária |
 
 ## Decisões do professor (não reverter sem perguntar)
@@ -46,7 +46,8 @@ assets/js/estrategia.js    window.ESTR: manual do cap. 2 (alvo, vantagens, requi
 assets/js/concorrentes.js  window.CONC: manual do cap. 3 (metas, hipóteses, história, estratégia, capacidades, ofensiva, matriz defensiva, campo de batalha, inteligência, relatório)
 ferramentas/montar.py      monta e valida (ids únicos, âncoras, 1 data-ok por quiz, categorias, templates, citações longas)
 ferramentas/verificar.py   43 testes funcionais (21 do cap. 1, 11 do cap. 2, 11 do cap. 3) + capturas (1366px e 520px) no Edge headless via CDP
-publicar.ps1               cria o repositório e ativa o Pages
+publicar.ps1               cria o repositório e ativa o Pages (uso único, já feito)
+.github/workflows/publicar.yml  monta (montar.py), guarda capitulos/ montados no repo e publica no Pages
 ```
 
 Chaves no `localStorage`:
