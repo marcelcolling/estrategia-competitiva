@@ -512,7 +512,9 @@ textarea.campo:focus, input.campo:focus, select.campo:focus{ outline:none; borde
   .topo, .lateral, .mod-nav, .mod-fim-acoes, .diag-barra, .diag-passos, .dp-rodape, .aviso{ display:none !important; }
   .pagina{ display:block; }
   body.imprimir-relatorio .conteudo-in > *:not(#m-manual){ display:none !important; }
-  body.imprimir-relatorio #m-manual > *:not(.relatorio-area){ display:none !important; }
+  body.imprimir-relatorio #m-manual > *:not(#diag):not(#estrat):not(#concorr){ display:none !important; }
+  body.imprimir-relatorio .dp-cab, body.imprimir-relatorio .dp-corpo > *:not(.relatorio-area){ display:none !important; }
+  body.imprimir-relatorio .diag-passo{ border:0 !important; }
   body.imprimir-relatorio .relatorio-area{ display:block !important; }
   .relatorio{ border:0; padding:0; }
   .mod-cab, .chave, .ativ-cab, .tabela th{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -605,3 +607,43 @@ details.w-conta p, details.w-conta li{ font-size:0.88rem !important; }
   .w-comp{ grid-template-columns:58px minmax(0,1fr); }
 }
 @media print{ #ec-dica{ display:none !important; } }
+
+/* ================= Capítulo 3 ================= */
+/* Figura 3-1: quatro componentes nos cantos, perfil de resposta no centro */
+.forcas.fig31{ grid-template-columns:1fr 1.1fr 1fr; grid-template-rows:auto auto auto auto; }
+.f31-lado{ font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ardosia); text-align:center; align-self:end; }
+.f31-l1{ grid-column:1; grid-row:1; }
+.f31-l2{ grid-column:3; grid-row:1; }
+.fz.f31-met{ grid-column:1; grid-row:2; }
+.fz.f31-est{ grid-column:3; grid-row:2; }
+.fz.f31-per{ grid-column:2; grid-row:3; background:var(--azul-deep); color:#fff; border-color:var(--azul-deep); padding:1.2rem 0.9rem; border-radius:50%/40%; }
+.fz.f31-per span{ color:var(--dim-on-dark); }
+.fz.f31-per.ativa{ background:var(--amarelo); color:var(--azul-deep); border-color:var(--amarelo); }
+.fz.f31-per.ativa span{ color:var(--azul-deep); }
+.fz.f31-hip{ grid-column:1; grid-row:4; }
+.fz.f31-cap{ grid-column:3; grid-row:4; }
+.f31-met::after, .f31-est::after, .f31-hip::after, .f31-cap::after{ position:absolute; font-size:1.35rem; line-height:1; color:var(--azul); font-weight:700; }
+.f31-met::after{ content:'↘'; right:-1.15rem; bottom:-1.2rem; }
+.f31-est::after{ content:'↙'; left:-1.15rem; bottom:-1.2rem; }
+.f31-hip::after{ content:'↗'; right:-1.15rem; top:-1.2rem; }
+.f31-cap::after{ content:'↖'; left:-1.15rem; top:-1.2rem; }
+@media (max-width: 760px){
+  .forcas.fig31{ grid-template-columns:1fr 1fr; }
+  .f31-lado{ display:none; }
+  .fz.f31-met{ grid-column:1; grid-row:1; }
+  .fz.f31-est{ grid-column:2; grid-row:1; }
+  .fz.f31-per{ grid-column:1 / -1; grid-row:2; border-radius:18px; }
+  .fz.f31-hip{ grid-column:1; grid-row:3; }
+  .fz.f31-cap{ grid-column:2; grid-row:3; }
+}
+
+/* Manual do Cap. 3: matriz defensiva (Figura 3-3) */
+.def-crit{ display:grid; grid-template-columns:1fr; gap:0.45rem; }
+.def-c{ display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem 0.6rem; }
+.def-c > span{ font-size:0.78rem; font-weight:700; color:var(--ardosia); min-width:150px; }
+.def-c .escolha button{ padding:0.25rem 0.75rem; font-size:0.78rem; }
+.def-linha .det-t input{ font-weight:600; }
+.def-linha .det-t small{ display:block; margin-top:0.3rem; }
+.def-del{ background:none; border:0; padding:0; color:var(--laranja-ink); font-size:0.78rem; text-decoration:underline; cursor:pointer; font-family:inherit; }
+.def-rank{ margin:0.4rem 0 0.6rem; padding-left:1.4rem; }
+.def-rank li{ margin:0.3rem 0; }

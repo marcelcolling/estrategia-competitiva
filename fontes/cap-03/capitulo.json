@@ -1,0 +1,9 @@
+{
+  "id": "cap03",
+  "versao": "4",
+  "rotulo": "Capítulo 3",
+  "titulo": "Uma estrutura para a análise da concorrência",
+  "titulo_aba": "Cap. 3 · Análise da concorrência · Guia de leitura de Estratégia Competitiva",
+  "descricao": "Guia de leitura do Capítulo 3 de Competitive Strategy (Michael E. Porter, 1980): os quatro componentes da análise da concorrência (metas, hipóteses, estratégia atual e capacidades), o perfil de resposta, a escolha do campo de batalha, o sistema de inteligência sobre concorrentes e um manual para analisar um concorrente real.",
+  "scripts": ["concorrentes.js"]
+}

@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import random
+import shutil
 import socket
 import struct
 import subprocess
@@ -25,6 +26,7 @@ EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 PORTA_SITE, PORTA_CDP = 8775, 9343
 CAP = "/capitulos/cap-01.html"
 CAP2 = "/capitulos/cap-02.html"
+CAP3 = "/capitulos/cap-03.html"
 
 # (nome, página, alvo (id), largura, altura)
 CAPTURAS = [
@@ -65,6 +67,23 @@ CAPTURAS = [
     ("m-c2-indice", CAP2, "", 520, 2400),
     ("m-c2-curva", CAP2, "mt-curva", 520, 1600),
     ("m-c2-manual", CAP2, "m-manual", 520, 2400),
+    ("c3-indice", CAP3, "", 1366, 1500),
+    ("c3-figura", CAP3, "co-figura", 1366, 1300),
+    ("c3-quem", CAP3, "qu-existentes", 1366, 1500),
+    ("c3-portfolio", CAP3, "me-portfolio", 1366, 1300),
+    ("c3-hipoteses", CAP3, "hi-convencional", 1366, 1300),
+    ("c3-crescimento", CAP3, "ca-crescimento", 1366, 1900),
+    ("c3-figura33", CAP3, "pr-figura", 1366, 1400),
+    ("c3-retaliacao", CAP3, "cb-paralisado", 1366, 2000),
+    ("c3-inteligencia", CAP3, "in-sistema", 1366, 1300),
+    ("c3-atualizacoes", CAP3, "at-outros", 1366, 1400),
+    ("c3-casos", CAP3, "m-casos", 1366, 1600),
+    ("c3-manual", CAP3, "m-manual", 1366, 1700),
+    ("m-c3-indice", CAP3, "", 520, 2400),
+    ("m-c3-figura", CAP3, "co-figura", 520, 1700),
+    ("m-c3-crescimento", CAP3, "ca-crescimento", 520, 2600),
+    ("m-c3-retaliacao", CAP3, "cb-paralisado", 520, 2600),
+    ("m-c3-manual", CAP3, "m-manual", 520, 2400),
 ]
 
 
@@ -509,13 +528,166 @@ def t2_largura(ws, base):
     return all(res) or res
 
 
+# ---------------- Capítulo 3 ----------------
+@teste("cap. 3: índice e navegação lateral com 13 módulos")
+def t3_indice(ws, base):
+    abrir(ws, base, CAP3)
+    return ws.js("document.querySelectorAll('#indice-cards li').length===13 && document.querySelectorAll('.nav-mod').length===13 && !!window.CONC && !window.ESTR")
+
+
+@teste("cap. 3: Figura 3-1 abre o perfil de resposta")
+def t3_figura(ws, base):
+    ir(ws, "co-figura")
+    ws.js("document.querySelector('#m-componentes .fz[data-f=\"perfil\"]').click()")
+    return ws.js("(function(){var p=document.querySelector('#m-componentes .forcas-painel');return /retaliação/.test(p.textContent)&&p.querySelectorAll('li').length===4})()")
+
+
+@teste("cap. 3: questão e classificador funcionam e salvam em cap03")
+def t3_quiz(ws, base):
+    ir(ws, "m-metas")
+    ws.js("document.querySelector('.quiz[data-id=\"q4-1\"] li[data-ok] button').click()")
+    ws.js("document.querySelector('.classif[data-id=\"c4-reacao\"] .cl-item button').click()")
+    time.sleep(0.5)
+    return ws.js("(function(){var e=JSON.parse(localStorage.getItem('ec_v1::cap03')||'{}');return !!e.quiz&&e.quiz['q4-1']!=null&&!!e.classif&&!!e.classif['c4-reacao']})()")
+
+
+@teste("cap. 3: simulador do crescimento sustentável (p. 66)")
+def t3_crescimento(ws, base):
+    ir(ws, "ca-crescimento")
+    w = "document.querySelector('[data-widget=\"crescimento\"]')"
+    a = ws.js("(function(){var w=" + w + ";return w.querySelector('[data-out=\"g\"]').textContent==='5,0%'&&w.querySelector('[data-out=\"roe\"]').textContent==='12,5%'"
+              "&&w.querySelector('[data-out=\"fin\"]').textContent==='R$ 20,0 mi'&&w.querySelector('[data-out=\"prec\"]').textContent==='R$ 32,0 mi'&&/não consegue/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    b = ws.js("(function(){var w=" + w + ";[].filter.call(w.querySelectorAll('.w-cen'),function(x){return /Endivida/.test(x.textContent)})[0].click();"
+              "return w.querySelector('[data-out=\"g\"]').textContent==='8,0%'&&/Empate/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    c = ws.js("(function(){var w=" + w + ";[].filter.call(w.querySelectorAll('.w-cen'),function(x){return /dividendos/.test(x.textContent)})[0].click();"
+              "return w.querySelector('[data-out=\"g\"]').textContent==='10,0%'&&/consegue acompanhar/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    return (a is True and b is True and c is True) or [a, b, c]
+
+
+@teste("cap. 3: simulador do custo de acompanhar um corte de preço (p. 70)")
+def t3_retaliacao(ws, base):
+    ir(ws, "cb-paralisado")
+    w = "document.querySelector('[data-widget=\"retaliacao\"]')"
+    def cen(rx):
+        return "[].filter.call(" + w + ".querySelectorAll('.w-cen'),function(x){return " + rx + ".test(x.textContent)})[0].click();"
+    a = ws.js("(function(){var w=" + w + ";return w.querySelector('[data-out=\"seg\"]').textContent==='R$ 6,0 mi'&&w.querySelector('[data-out=\"nao\"]').textContent==='R$ 1,8 mi'"
+              "&&w.querySelector('[data-out=\"al\"]').textContent==='R$ 0,7 mi'&&/paralisado/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    b = ws.js("(function(){var w=" + w + ";" + cen("/fora do reduto/") + "return w.querySelector('[data-out=\"seg\"]').textContent==='R$ 1,5 mi'&&w.querySelector('[data-out=\"ar\"]').textContent==='−R$ 0,5 mi'&&/revida/.test(w.querySelector('[data-out=\"vered\"]').textContent)})()")
+    c = ws.js("(function(){var w=" + w + ";" + cen("/mesmo tamanho/") + "return w.querySelector('[data-out=\"al\"]').textContent==='−R$ 1,8 mi'&&/não compensa/.test(w.querySelector('[data-out=\"vered2\"]').textContent)})()")
+    d = ws.js("(function(){var w=" + w + ";" + cen("/grande demais/") + "return w.querySelector('[data-out=\"al\"]').textContent==='−R$ 0,2 mi'&&w.querySelector('[data-out=\"ab\"]').textContent==='R$ 1,0 mi'})()")
+    return (a is True and b is True and c is True and d is True) or [a, b, c, d]
+
+
+@teste("cap. 3: manual carrega o exemplo, ordena as jogadas e gera relatório")
+def t3_manual(ws, base):
+    ir(ws, "m-manual")
+    ws.js("document.querySelector('#concorr [data-acao=\"exemplo\"]').click()")
+    time.sleep(0.3)
+    ok1 = ws.js("(function(){var r=CONC.ranking(),f=CONC.forca(),c=CONC.cegos();return r.length===4&&/Encomendas/.test(r[0].nome)&&Math.abs(r[0].nota-1)<1e-9&&r[3].nota===0&&Math.round(f.v*100)===68&&Math.round(c.v*100)===71})()")
+    ws.js("document.querySelector('#concorr button[data-ir=\"7\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var k=document.querySelector('#concorr [data-ranking]');return !!k&&k.querySelectorAll('li').length===4&&/Encomendas/.test(k.querySelector('li').textContent)})()")
+    ws.js("document.querySelector('#concorr button[data-ir=\"10\"]').click()")
+    time.sleep(0.3)
+    ok3 = ws.js("(function(){var r=document.querySelector('#concorr .relatorio');return !!r&&/Seção de padaria/.test(r.textContent)&&/Perfil de resposta/.test(r.textContent)&&/Figura 3-3/.test(r.textContent)})()")
+    ok4 = ws.js("/^# Análise da concorrência/.test(CONC.relatorioTexto()) && /\\| Evento \\|/.test(CONC.relatorioTexto())")
+    if ok1 is True and ok2 is True and ok3 is True and ok4 is True:
+        return True
+    return [ok1, ok2, ok3, ok4]
+
+
+@teste("cap. 3: matriz defensiva aceita jogada nova, escapa o texto e remove")
+def t3_matriz(ws, base):
+    ws.js("document.querySelector('#concorr button[data-ir=\"7\"]').click()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('#concorr [data-acao=\"add-jog\"]').click()")
+    time.sleep(0.3)
+    ws.js("(function(){var ins=document.querySelectorAll('#concorr .def-linha input');var i=ins[ins.length-1];i.value='<img src=x onerror=\"window.__xss3=1\">Entrega noturna';i.dispatchEvent(new Event('input',{bubbles:true}));"
+          "var n=ins.length-1;['vul:a','prov:b','efi:b'].forEach(function(p){var q=p.split(':');document.querySelector('#concorr button[data-esc=\"def.linhas.'+n+'.'+q[0]+'\"][data-v=\"'+q[1]+'\"]').click()})})()")
+    time.sleep(0.6)
+    ok1 = ws.js("(function(){var r=CONC.ranking();return r.length===5&&r.filter(function(x){return /Entrega noturna/.test(x.nome)&&x.nota===1}).length===1})()")
+    ws.js("document.querySelector('#concorr button[data-ir=\"10\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var r=document.querySelector('#concorr .relatorio');return !window.__xss3&&r.querySelector('img')===null&&/Entrega noturna/.test(r.textContent)})()")
+    ws.js("document.querySelector('#concorr button[data-ir=\"7\"]').click()")
+    time.sleep(0.3)
+    ws.js("(function(){var d=document.querySelectorAll('#concorr [data-acao=\"del-linha\"]');d[d.length-1].click()})()")
+    time.sleep(0.3)
+    ok3 = ws.js("CONC.ranking().length===4 && document.querySelectorAll('#concorr .def-linha').length===7")
+    if ok1 is True and ok2 is True and ok3 is True:
+        return True
+    return [ok1, ok2, ok3]
+
+
+@teste("cap. 3: importa empresa e estratégia da análise do cap. 2")
+def t3_importar(ws, base):
+    ws.js("window.prompt=function(){return 'Rival importado'}; document.querySelector('#concorr [data-acao=\"novo\"]').click()")
+    time.sleep(0.3)
+    ok = ws.js("(function(){var s=document.querySelector('#k-imp');if(!s)return 'sem select';var o=[].filter.call(s.options,function(o){return /Padaria/.test(o.textContent)})[0];if(!o)return 'sem análise do cap. 2';s.value=o.value;"
+               "document.querySelector('#concorr [data-acao=\"importar\"]').click();var bd=JSON.parse(localStorage.getItem('ec_v1::concorrentes'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;"
+               "return !!d.origem&&d.origem===o.value&&/Padaria/.test(d.empresa)&&/Enfoque com diferenciação no segmento/.test(d.estrPropria)&&d.concorrente==='Rival importado'&&!!d.industria})()")
+    return ok
+
+
+@teste("impressão do relatório mostra só o relatório (caps. 2 e 3)")
+def t3_imprimir(ws, base):
+    ws.js("document.querySelector('#concorr button[data-ir=\"10\"]').click()")
+    time.sleep(0.3)
+    ws.cmd("Emulation.setEmulatedMedia", media="print")
+    ws.js("document.body.classList.add('imprimir-relatorio')")
+    expr = ("(function(r){var rel=document.querySelector(r+' .relatorio'),lead=document.querySelector('#m-manual .lead'),bar=document.querySelector(r+' .diag-barra'),cab=document.querySelector(r+' .dp-cab');"
+            "return !!rel&&rel.offsetHeight>100&&lead.offsetHeight===0&&bar.offsetHeight===0&&cab.offsetHeight===0})")
+    a = ws.js(expr + "('#concorr')")
+    ws.js("document.body.classList.remove('imprimir-relatorio')")
+    ws.cmd("Emulation.setEmulatedMedia", media="")
+    abrir(ws, base, CAP2)
+    ir(ws, "m-manual")
+    ws.js("document.querySelector('#estrat button[data-ir=\"9\"]').click()")
+    time.sleep(0.3)
+    ws.cmd("Emulation.setEmulatedMedia", media="print")
+    ws.js("document.body.classList.add('imprimir-relatorio')")
+    b = ws.js(expr + "('#estrat')")
+    ws.js("document.body.classList.remove('imprimir-relatorio')")
+    ws.cmd("Emulation.setEmulatedMedia", media="")
+    return (a is True and b is True) or [a, b]
+
+
+@teste("cap. 3: página inicial mostra o progresso do cap. 3 e as análises")
+def t3_hub(ws, base):
+    abrir(ws, base, CAP3)
+    ir(ws, "m-mapa")
+    ws.js("document.querySelector('[data-concluir=\"m-mapa\"]').click()")
+    time.sleep(0.4)
+    abrir(ws, base, "/index.html")
+    return ws.js("/1 de 13/.test(document.querySelector('[data-hub-cap=\"cap03\"] [data-hub-txt]').textContent) && /análises de concorrentes/.test(document.querySelector('[data-hub-conc]').textContent) && !!document.querySelector('a.cap.ativo[href=\"capitulos/cap-03.html\"]')")
+
+
+@teste("cap. 3: sem rolagem horizontal em 520px")
+def t3_largura(ws, base):
+    abrir(ws, base, CAP3, 520, 1600)
+    res = []
+    for h in ["", "m-componentes", "m-quem", "m-metas", "m-hipoteses", "m-capacidades", "m-resposta", "m-campo", "m-inteligencia", "m-atualizacoes", "m-casos", "m-manual", "m-consulta"]:
+        ir(ws, h)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    ws.js("document.querySelector('#concorr button[data-ir=\"7\"]').click()")
+    time.sleep(0.3)
+    res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    return all(res) or res
+
+
 def main():
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     capturar = modo in ("capturas", "so-capturas")
+    # Serve uma cópia do site fora do OneDrive: lido direto da pasta sincronizada, o envio de um arquivo
+    # recém-gravado às vezes trava no meio, e a página fica presa em "loading" (o HTML chega pela metade).
+    servido = pathlib.Path(tempfile.mkdtemp(prefix="ec-site-"))
+    shutil.copy2(RAIZ / "index.html", servido / "index.html")
+    for pasta in ("capitulos", "assets"):
+        shutil.copytree(RAIZ / pasta, servido / pasta)
     site = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA_SITE), "--bind", "127.0.0.1"],
-                            cwd=RAIZ, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    # Aquece o servidor: na pasta do OneDrive, o 1º acesso a um arquivo recém-gravado pode levar ~20 s
-    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js"):
+                            cwd=servido, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # Aquece o servidor
+    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), CAP3.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js", "assets/js/concorrentes.js"):
         for _ in range(3):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{PORTA_SITE}/{arq}", timeout=90).read()
@@ -589,10 +761,25 @@ def main():
                     time.sleep(0.6)
                     png = ws.captura(w, h)
                     (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))
+            # análise de concorrente preenchida com o exemplo: metas, matriz defensiva e relatório
+            for w, h, pre in ((1366, 1900, "c3-conc"), (520, 2600, "m-c3-conc")):
+                abrir(ws, base, CAP3, w, h)
+                ws.js("EC.abrir('m-manual')")
+                time.sleep(0.4)
+                if not ws.js("[].some.call(document.querySelectorAll('#conc-sel option'),function(o){return /Seção de padaria/.test(o.textContent)})"):
+                    ws.js("document.querySelector('#concorr [data-acao=\"exemplo\"]').click()")
+                    time.sleep(0.4)
+                for passo, nome in ((1, "metas"), (7, "matriz"), (10, "relatorio")):
+                    ws.js("document.querySelector('#concorr .diag-passos button[data-ir=\"%d\"]').click();"
+                          "window.scrollTo(0, document.getElementById('concorr').getBoundingClientRect().top + scrollY - 70)" % passo)
+                    time.sleep(0.6)
+                    png = ws.captura(w, h)
+                    (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))
             print(f"capturas em {saida}")
     finally:
         encerrar(edge)
         encerrar(site)
+        shutil.rmtree(servido, ignore_errors=True)
     print("FALHAS:", falhas)
     sys.exit(1 if falhas else 0)
 

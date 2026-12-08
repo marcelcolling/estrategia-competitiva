@@ -415,6 +415,7 @@
       function vered(cls, txt) { var el = $('[data-out="vered"]', w); if (el) { el.className = 'veredito ' + cls; el.textContent = txt; } }
       function rs(x, d) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x), d || 0); }
       function mil(x) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x), 1) + ' mil'; }
+      function mi(x) { return (x < -0.005 ? '−' : '') + 'R$ ' + fmt(Math.abs(x), 1) + ' mi'; }
       function st(m, d) {   // situação de uma empresa a partir da margem
         return Math.abs(m) < 0.05 ? '<span class="st-zero">empata (lucro zero)</span>' :
           (m > 0 ? '<span class="st-ok">lucra ' + d(m) + '</span>' : '<span class="st-neg">perde ' + d(-m) + '</span>');
@@ -524,6 +525,41 @@
               'Empate: a mensalidade está praticamente no preço dissuasivo. A decisão do entrante depende de detalhes e do que ele espera do futuro.'));
           out('vered2', p < CO + RN ? 'Atenção: nessa mensalidade, nem as academias atuais têm a remuneração normal do capital.' :
             'As academias atuais ganham ' + rs(p - CO - RN) + ' por aluno acima da remuneração normal.');
+        } else if (tipo === 'crescimento') {
+          // crescimento sustentável (nota 10, p. 66); base fictícia: ativos de R$ 400 milhões
+          var giro = v('giro'), mg = v('marg'), al = v('alav'), rt = v('ret'), mk = v('merc'), A = 400;
+          out('giro', fmt(giro, 2)); out('marg', fmt(mg, 1) + '%'); out('alav', fmt(al, 1)); out('ret', fmt(rt) + '%'); out('merc', fmt(mk, 1) + '%');
+          var roe = giro * mg * al, g = roe * rt / 100;
+          var rec = giro * A, luc = rec * mg / 100, retido = luc * rt / 100, fin = retido * al, prec = A * mk / 100, gap = g - mk;
+          out('roe', fmt(roe, 1) + '%'); out('g', fmt(g, 1) + '%'); out('mk', fmt(mk, 1) + '%');
+          out('rec', mi(rec)); out('luc', mi(luc)); out('retido', mi(retido)); out('fin', mi(fin)); out('prec', mi(prec));
+          larg('[data-barra="g"]', g * 4); larg('[data-barra="mk"]', mk * 4);
+          if (Math.abs(gap) < 0.05) vered('neutro', 'Empate: a Injeplast cresce ' + fmt(g, 1) + '% ao ano com recursos próprios, o mesmo que o mercado. Qualquer piora na margem ou no giro a faz perder participação.');
+          else if (gap > 0) vered('bom', 'A Injeplast consegue acompanhar o mercado com recursos próprios: pode crescer até ' + fmt(g, 1) + '% ao ano, contra ' + fmt(mk, 1) + '% do mercado. Sobram ' + mi(fin - prec) + ' por ano além do necessário: ela tem fôlego para defender ou ganhar participação.');
+          else vered('ruim', 'A Injeplast não consegue acompanhar o mercado com recursos próprios: cresce no máximo ' + fmt(g, 1) + '% ao ano, contra ' + fmt(mk, 1) + '% do mercado. Faltam ' + mi(prec - fin) + ' de ativos novos por ano. Para não perder participação, ela teria de reter mais lucro, endividar-se mais ou buscar dinheiro de fora.');
+          out('vered2', gap < -0.05 ? 'Leitura estratégica: se ela não mudar a política financeira, sobra espaço no crescimento do mercado. Porter lembra que esse tipo de brecha pode atrair entrantes (p. 71), ou ser ocupado por quem tiver fôlego.' :
+            (gap > 0.05 ? 'Leitura estratégica: um concorrente que se financia sozinho e cresce acima do mercado pode partir para ganhar participação. Espere uma postura mais ofensiva.' :
+              'Leitura estratégica: no empate, a política financeira vira o sinal a vigiar. Um corte de dividendos ou uma dívida nova antecipam uma ofensiva.'));
+        } else if (tipo === 'retaliacao') {
+          // mercado fictício de R$ 100 milhões por ano: cada ponto de participação vale R$ 1 milhão
+          var pa = v('a'), pd = v('d'), cc = v('c'), pg = v('g'), mc = v('m');
+          out('a', fmt(pa) + '%'); out('d', fmt(pd) + '%'); out('c', fmt(cc) + '%'); out('g', fmt(pg) + (pg === 1 ? ' ponto' : ' pontos')); out('m', fmt(mc) + '%');
+          var ge = Math.min(pg, pd);
+          var seg = pd * cc / 100, nao = ge * mc / 100, ab = pa * cc / 100, ag = ge * (mc - cc) / 100, alq = ag - ab;
+          out('seg', mi(seg)); out('nao', mi(nao)); out('ab', mi(ab)); out('ag', mi(ag)); out('al', mi(alq)); out('ar', mi(-ab));
+          out('dv', mi(pd)); out('av', mi(pa)); out('gv', mi(ge));
+          var m1 = Math.max(seg, nao, 0.1), m2 = Math.max(ab, Math.abs(ag), 0.1);
+          larg('[data-barra="seg"]', 100 * seg / m1); larg('[data-barra="nao"]', 100 * nao / m1);
+          larg('[data-barra="ab"]', 100 * ab / m2); larg('[data-barra="ag"]', 100 * Math.max(0, ag) / m2);
+          if (pa + pd > 100) vered('neutro', 'Ajuste os controles: as participações do líder e do atacante somam mais de 100%.');
+          else if (seg > nao + 0.005) vered('bom', 'O líder fica paralisado: acompanhar o corte custa ' + mi(seg) + ' por ano, e não acompanhar custa ' + mi(nao) + '. Para ele, sai mais barato perder participação do que baixar o preço de todas as suas vendas.');
+          else if (nao > seg + 0.005) vered('ruim', 'O líder revida: acompanhar o corte custa ' + mi(seg) + ', menos que os ' + mi(nao) + ' que ele perderia sem reagir. E, se ele acompanhar, o atacante não ganha clientes e perde ' + mi(ab) + ' na própria base.');
+          else vered('neutro', 'Empate: para o líder, acompanhar ou não custa o mesmo (' + mi(seg) + '). A decisão dependerá de metas e de hipóteses, não da conta.');
+          out('vered2', (mc <= cc ? 'O corte é maior ou igual à margem: cada venda nova dá prejuízo. ' : '') +
+            (alq > 0.005 ? 'Para o atacante, o ataque compensa se o líder não reagir: ganha ' + mi(ag) + ' nas vendas novas, perde ' + mi(ab) + ' na base e fica ' + mi(alq) + ' à frente.' :
+              (alq < -0.005 ? 'Para o atacante, o ataque não compensa nem se o líder ficar parado: perde ' + mi(ab) + ' na base e o resultado nas vendas novas é ' + mi(ag) + ' (saldo de ' + mi(alq) + ').' :
+                'Para o atacante, o ataque empata mesmo que o líder não reaja.')) +
+            (pg > pd ? ' (Os pontos ganhos foram limitados à participação do líder.)' : ''));
         }
       }
       // cenários comentados: posicionam os controles e explicam o que observar
@@ -613,6 +649,8 @@
     if (d) d.textContent = diags && diags.lista && diags.lista.length ? (diags.lista.length + (diags.lista.length > 1 ? ' diagnósticos salvos' : ' diagnóstico salvo')) : 'Nenhum diagnóstico salvo ainda';
     var estr = EC.ler('estrategias', null), e = $('[data-hub-estr]');
     if (e) e.textContent = estr && estr.lista && estr.lista.length ? (estr.lista.length + (estr.lista.length > 1 ? ' análises de estratégia salvas' : ' análise de estratégia salva')) : 'Nenhuma análise de estratégia salva ainda';
+    var conc = EC.ler('concorrentes', null), cn = $('[data-hub-conc]');
+    if (cn) cn.textContent = conc && conc.lista && conc.lista.length ? (conc.lista.length + (conc.lista.length > 1 ? ' análises de concorrentes salvas' : ' análise de concorrente salva')) : 'Nenhuma análise de concorrente salva ainda';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
