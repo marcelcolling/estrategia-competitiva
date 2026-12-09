@@ -1,6 +1,6 @@
 # Guia "Estratégia Competitiva": guia para sessões do Claude
 
-Guia interativo de apoio à leitura de *Competitive Strategy* (Porter, 1980), para **uso pessoal** do professor. É um hub do livro: os capítulos 1 a 4 estão prontos e os demais aparecem como "Em breve". Não há login nem planilha: tudo fica no `localStorage` do navegador, com exportação e importação em JSON.
+Guia interativo de apoio à leitura de *Competitive Strategy* (Porter, 1980), para **uso pessoal** do professor. É um hub do livro: os capítulos 1 a 5 estão prontos e os demais aparecem como "Em breve". Não há login nem planilha: tudo fica no `localStorage` do navegador, com exportação e importação em JSON.
 
 O formato (site estático, um módulo por vez, mapa de aprendizagem, identidade azul e amarela com Fraunces e Inter, testes por CDP no Edge headless) veio do portal "O que é estratégia?" (`...\ESTRATÉGIA\PORTER - WHAT IS STRATEGY`). Os dois projetos são independentes: **não altere nada lá a partir daqui.**
 
@@ -11,7 +11,7 @@ O formato (site estático, um módulo por vez, mapa de aprendizagem, identidade 
 | Repositório local | `...\Documentos\ESTRATÉGIA\PORTER - COMPETITIVE STRATEGY` (git, branch `main`) |
 | GitHub | https://github.com/marcelcolling/estrategia-competitiva (público) |
 | Site (GitHub Pages) | https://marcelcolling.github.io/estrategia-competitiva/ (a cada commit na `main`, a Action `.github/workflows/publicar.yml` roda o `montar.py` e publica em 1 a 2 min; se a validação falhar, nada é publicado) |
-| PDF do livro | `...\Documentos\ESTRATÉGIA\01 PORTER - COMPETITIVE STRATEGY.pdf` (pasta acima). **Nunca publicar nem linkar.** É digitalizado (sem texto): a página do PDF é a do livro + 29 (cap. 1 = pp. 3–33; cap. 2 = pp. 34–46; cap. 3 = pp. 47–74; cap. 4 = pp. 75–87). Para conferir um trecho, renderize a página com `pymupdf` numa pasta temporária |
+| PDF do livro | `...\Documentos\ESTRATÉGIA\01 PORTER - COMPETITIVE STRATEGY.pdf` (pasta acima). **Nunca publicar nem linkar.** É digitalizado (sem texto): a página do PDF é a do livro + 29 (cap. 1 = pp. 3–33; cap. 2 = pp. 34–46; cap. 3 = pp. 47–74; cap. 4 = pp. 75–87; cap. 5 = pp. 88–107). Para conferir um trecho, renderize a página com `pymupdf` numa pasta temporária |
 
 ## Decisões do professor (não reverter sem perguntar)
 
@@ -32,6 +32,7 @@ O formato (site estático, um módulo por vez, mapa de aprendizagem, identidade 
   - cap. 2: escolha da estratégia genérica em 10 passos, que importa a indústria e as forças de um diagnóstico do cap. 1;
   - cap. 3: análise de um concorrente em 11 passos (uma análise por concorrente), com a matriz da Figura 3-3 e o perfil de resposta; importa a empresa, a indústria e a estratégia de uma análise do cap. 2. No exemplo, a padaria analisa a seção de padaria do Supermercado Central.
   - cap. 4: leitura dos sinais de um concorrente em 9 passos (linha de base, história, registro, credibilidade, intenção, mapa crível × agressivo, resposta, rotina, relatório); importa a linha de base de uma análise do cap. 3. Leia os sinais, nunca os use para combinar algo com rivais (módulo 9, direito da concorrência).
+  - cap. 5: plano de uma jogada competitiva em 9 passos (ponto de partida, instabilidade da indústria, jogadas em estudo, demora da retaliação, dureza da retaliação, mapa demora × dureza, compromisso, comunicação e defesa, relatório); importa o ponto de partida de uma leitura do cap. 4. "Cooperativo" no capítulo é decisão de cada empresa sozinha, nunca acordo com rivais: o guia repete isso em notas e no passo de limites legais.
 - **Casos:** os mesmos seis casos atravessam os capítulos (padaria Bom Grão, Prisma Contabilidade, Vértice Saúde, Plastisul, soja, aviação doméstica). Mantenha-os coerentes entre capítulos.
 
 ## Arquitetura (site estático, sem build de JS)
@@ -46,8 +47,9 @@ assets/js/diagnostico.js   window.DIAG: manual do cap. 1 (determinantes por for�
 assets/js/estrategia.js    window.ESTR: manual do cap. 2 (alvo, vantagens, requisitos, meio-termo, defesas, riscos, plano, relatório)
 assets/js/concorrentes.js  window.CONC: manual do cap. 3 (metas, hipóteses, história, estratégia, capacidades, ofensiva, matriz defensiva, campo de batalha, inteligência, relatório)
 assets/js/sinais.js        window.SIN: manual do cap. 4 (linha de base, história, registro de sinais, credibilidade, agressividade, mapa, resposta, rotina, relatório)
+assets/js/movimentos.js    window.MOV: manual do cap. 5 (ponto de partida, instabilidade, jogadas, demora, dureza, mapa, compromisso, comunicação, relatório)
 ferramentas/montar.py      monta e valida (ids únicos, âncoras, 1 data-ok por quiz, categorias, templates, citações longas)
-ferramentas/verificar.py   54 testes funcionais (21 do cap. 1, 11 de cada um dos caps. 2, 3 e 4) + capturas (1366px e 520px) no Edge headless via CDP
+ferramentas/verificar.py   66 testes funcionais (21 do cap. 1, 11 de cada um dos caps. 2, 3 e 4, 12 do cap. 5) + capturas (1366px e 520px) no Edge headless via CDP
 publicar.ps1               cria o repositório e ativa o Pages (uso único, já feito)
 .github/workflows/publicar.yml  monta (montar.py), guarda capitulos/ montados no repo e publica no Pages
 ```
@@ -60,6 +62,7 @@ Chaves no `localStorage`:
 - `ec_v1::estrategias` guarda o mesmo formato para o manual do cap. 2.
 - `ec_v1::cap03` guarda o estado do capítulo 3; `ec_v1::concorrentes`, as análises do manual do cap. 3 (mesmo formato; `dados.def.linhas` é a lista de eventos da matriz defensiva).
 - `ec_v1::cap04` guarda o estado do capítulo 4; `ec_v1::sinais`, as leituras do manual do cap. 4 (mesmo formato; `dados.sinais` é a lista de sinais e `dados.sel` o sinal aberto).
+- `ec_v1::cap05` guarda o estado do capítulo 5; `ec_v1::movimentos`, os planos do manual do cap. 5 (mesmo formato; `dados.jogadas` é a lista de jogadas, `dados.sel` a jogada aberta e `dados.mapa.escolhida` o índice da jogada escolhida).
 
 **Não renomeie ids** de questões, classificadores, reflexões, determinantes ou itens do manual do cap. 2: isso apaga respostas já salvas.
 
@@ -88,20 +91,20 @@ Chaves no `localStorage`:
 
 **Capítulo novo.**
 
-1. Crie `fontes/cap-NN/` com `capitulo.json` (`id` = `capNN`) e os módulos. Em `capitulo.json`, `"scripts"` lista os JS extras do capítulo (padrão: `["diagnostico.js"]`; o cap. 2 usa `["estrategia.js"]`; o cap. 3, `["concorrentes.js"]`; o cap. 4, `["sinais.js"]`).
+1. Crie `fontes/cap-NN/` com `capitulo.json` (`id` = `capNN`) e os módulos. Em `capitulo.json`, `"scripts"` lista os JS extras do capítulo (padrão: `["diagnostico.js"]`; o cap. 2 usa `["estrategia.js"]`; o cap. 3, `["concorrentes.js"]`; o cap. 4, `["sinais.js"]`; o cap. 5, `["movimentos.js"]`).
 2. Rode o `montar.py`.
 3. No `index.html`, troque o cartão "Em breve" por um link e acrescente `data-hub-cap="capNN" data-total="<nº de módulos>"`.
-4. O manual do capítulo fica no módulo `m-manual` (o modo de impressão depende desse id): `<div id="diag">` no cap. 1, `<div id="estrat">` no cap. 2, `<div id="concorr">` no cap. 3, `<div id="sinais">` no cap. 4. Um manual novo precisa entrar também na regra de impressão do `guia.css` (`#m-manual > *:not(#diag):not(#estrat):not(#concorr):not(#sinais)`).
+4. O manual do capítulo fica no módulo `m-manual` (o modo de impressão depende desse id): `<div id="diag">` no cap. 1, `<div id="estrat">` no cap. 2, `<div id="concorr">` no cap. 3, `<div id="sinais">` no cap. 4, `<div id="movim">` no cap. 5. Um manual novo precisa entrar também na regra de impressão do `guia.css` (`#m-manual > *:not(#diag):not(#estrat):not(#concorr):not(#sinais):not(#movim)`).
 5. No hub, acrescente o progresso do capítulo no cartão do topo (o bloco `data-hub-cap="cap01"` precisa continuar sendo o primeiro, porque um teste depende disso).
 6. Acrescente testes e capturas do capítulo no `verificar.py`.
 
-**Mudou CSS ou JS:** suba `versao` em **todos** os `capitulo.json` e o `?v=` do `index.html` (hoje: 5), para não servir cache velho. Os capítulos compartilham `guia.css` e `guia.js`.
+**Mudou CSS ou JS:** suba `versao` em **todos** os `capitulo.json` e o `?v=` do `index.html` (hoje: 6), para não servir cache velho. Os capítulos compartilham `guia.css` e `guia.js`.
 
 ## Como validar
 
 ```
 python ferramentas/montar.py                  # precisa terminar em "OK"
-python ferramentas/verificar.py               # 54 testes; precisa terminar em "FALHAS: 0"
+python ferramentas/verificar.py               # 66 testes; precisa terminar em "FALHAS: 0"
 python ferramentas/verificar.py capturas      # + capturas em ./capturas (fora do git); demora mais de 10 min
 python ferramentas/verificar.py so-capturas   # só as capturas
 ```

@@ -28,6 +28,7 @@ CAP = "/capitulos/cap-01.html"
 CAP2 = "/capitulos/cap-02.html"
 CAP3 = "/capitulos/cap-03.html"
 CAP4 = "/capitulos/cap-04.html"
+CAP5 = "/capitulos/cap-05.html"
 TIPOS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon"}
 
@@ -101,6 +102,22 @@ CAPTURAS = [
     ("m-c4-credibilidade", CAP4, "bl-simulador", 520, 2600),
     ("m-c4-cruzado", CAP4, "cz-simulador", 520, 2800),
     ("m-c4-manual", CAP4, "m-manual", 520, 2400),
+    ("c5-indice", CAP5, "", 1366, 1500),
+    ("c5-dilema", CAP5, "di-simulador", 1366, 2200),
+    ("c5-instabilidade", CAP5, "in-estrutura", 1366, 1400),
+    ("c5-cooperativos", CAP5, "co-tres", 1366, 1500),
+    ("c5-defasagem", CAP5, "am-simulador", 1366, 2000),
+    ("c5-base", CAP5, "de-simulador", 1366, 2200),
+    ("c5-compromisso", CAP5, "cp-blocos", 1366, 1400),
+    ("c5-focais", CAP5, "fo-focais", 1366, 1500),
+    ("c5-atualizacoes", CAP5, "at5-lei", 1366, 1400),
+    ("c5-casos", CAP5, "m-casos", 1366, 1600),
+    ("c5-manual", CAP5, "m-manual", 1366, 1700),
+    ("m-c5-indice", CAP5, "", 520, 2400),
+    ("m-c5-dilema", CAP5, "di-simulador", 520, 2800),
+    ("m-c5-defasagem", CAP5, "am-simulador", 520, 2600),
+    ("m-c5-base", CAP5, "de-simulador", 520, 2800),
+    ("m-c5-manual", CAP5, "m-manual", 520, 2400),
 ]
 
 
@@ -864,6 +881,164 @@ def t4_largura(ws, base):
     return all(res) or res
 
 
+# ---------------- Capítulo 5 ----------------
+@teste("cap. 5: índice e navegação lateral com 12 módulos")
+def t5_indice(ws, base):
+    abrir(ws, base, CAP5)
+    return ws.js("document.querySelectorAll('#indice-cards li').length===12 && document.querySelectorAll('.nav-mod').length===12 && !!window.MOV && !window.SIN")
+
+
+@teste("cap. 5: matriz do dilema do prisioneiro abre o quadro")
+def t5_matriz(ws, base):
+    ir(ws, "di-escolha")
+    ws.js("document.querySelector('#m-dilema .mx-cel[data-q=\"dp-cc\"]').click()")
+    return ws.js("/As duas cortam/.test(document.querySelector('#m-dilema .matriz-painel').textContent)")
+
+
+@teste("cap. 5: questão e classificador funcionam e salvam em cap05")
+def t5_quiz(ws, base):
+    ir(ws, "m-dilema")
+    ws.js("document.querySelector('.quiz[data-id=\"q2-1\"] li[data-ok] button').click()")
+    ir(ws, "m-instabilidade")
+    ws.js("document.querySelector('.classif[data-id=\"c3-estab\"] .cl-item button').click()")
+    time.sleep(0.5)
+    return ws.js("(function(){var e=JSON.parse(localStorage.getItem('ec_v1::cap05')||'{}');return !!e.quiz&&e.quiz['q2-1']!=null&&!!e.classif&&!!e.classif['c3-estab']})()")
+
+
+def _sim5(ws, widget):
+    w = "document.querySelector('[data-widget=\"" + widget + "\"]')"
+    def cen(rx):
+        return "[].filter.call(" + w + ".querySelectorAll('.w-cen'),function(x){return " + rx + ".test(x.textContent)})[0].click();"
+    def o(k):
+        return "w.querySelector('[data-out=\"" + k + "\"]').textContent"
+    return w, cen, o
+
+
+@teste("cap. 5: simulador do dilema (pp. 88–90)")
+def t5_dilema(ws, base):
+    ir(ws, "di-simulador")
+    w, cen, o = _sim5(ws, "dilema")
+    a = ws.js("(function(){var w=" + w + ";return " + o("coop") + "==='R$ 25 mi'&&" + o("corte") + "==='R$ 16 mi'&&" + o("lim") + "==='2,0 anos'&&/Manter o preço compensa/.test(" + o("vered") + ")})()")
+    b = ws.js("(function(){var w=" + w + ";" + cen("/Uma rodada/") + "return " + o("coop") + "==='R$ 5 mi'&&" + o("corte") + "==='R$ 8 mi'&&/Cortar o preço compensa/.test(" + o("vered") + ")})()")
+    c = ws.js("(function(){var w=" + w + ";" + cen("/Convivência longa/") + "return " + o("coop") + "==='R$ 40 mi'&&" + o("corte") + "==='R$ 22 mi'})()")
+    d = ws.js("(function(){var w=" + w + ";" + cen("/Linha nova/") + "return " + o("coop") + "==='R$ 15 mi'&&" + o("corte") + "==='R$ 18 mi'&&" + o("lim") + "==='4,0 anos'})()")
+    e = ws.js("(function(){var w=" + w + ";" + cen("/devastadora/") + "return " + o("coop") + "==='R$ 10 mi'&&" + o("corte") + "==='R$ 8 mi'&&" + o("lim") + "==='1,6 ano'&&" + o("m-mc") + "==='−R$ 1 mi'})()")
+    return all(x is True for x in (a, b, c, d, e)) or [a, b, c, d, e]
+
+
+@teste("cap. 5: simulador da demora e da dureza da retaliação (pp. 95–98)")
+def t5_defasagem(ws, base):
+    ir(ws, "am-simulador")
+    w, cen, o = _sim5(ws, "defasagem")
+    a = ws.js("(function(){var w=" + w + ";return " + o("total") + "==='−R$ 60 mil'&&" + o("lstar") + "==='7,2 meses'&&/pior do que começou/.test(" + o("vered") + ")})()")
+    b = ws.js("(function(){var w=" + w + ";" + cen("/Rápida e branda/") + "return " + o("total") + "==='R$ 450 mil'&&/compensa/.test(" + o("vered") + ")})()")
+    c = ws.js("(function(){var w=" + w + ";" + cen("/Lenta e dura/") + "return " + o("total") + "==='−R$ 240 mil'&&" + o("antes") + "==='R$ 480 mil'&&" + o("depois") + "==='−R$ 720 mil'})()")
+    d = ws.js("(function(){var w=" + w + ";" + cen("/Lenta e moderada/") + "return " + o("total") + "==='R$ 480 mil'})()")
+    e = ws.js("(function(){var w=" + w + ";" + cen("/não vem/") + "return " + o("total") + "==='R$ 1.440 mil'})()")
+    return all(x is True for x in (a, b, c, d, e)) or [a, b, c, d, e]
+
+
+@teste("cap. 5: simulador de negar a base ao entrante (pp. 99–100)")
+def t5_base(ws, base):
+    ir(ws, "de-simulador")
+    w, cen, o = _sim5(ws, "base")
+    a = ws.js("(function(){var w=" + w + ";return " + o("dmin") + "==='17%'&&" + o("tm") + "==='10,0 meses'&&/tende a ficar/.test(" + o("vered") + ")})()")
+    b = ws.js("(function(){var w=" + w + ";" + cen("/Pacotes/") + "return " + o("custo") + "==='R$ 120 mil'&&" + o("tm") + "==='16,7 meses'&&" + o("fh") + "==='R$ 43,2 mil'&&/provável que recue/.test(" + o("vered") + ")})()")
+    c = ws.js("(function(){var w=" + w + ";" + cen("/paciente/") + "return " + o("custo") + "==='R$ 240 mil'&&" + o("dmin") + "==='58%'&&/tende a ficar/.test(" + o("vered") + ")})()")
+    d = ws.js("(function(){var w=" + w + ";" + cen("/exagerado/") + "return " + o("custo") + "==='R$ 240 mil'&&" + o("fh") + "==='R$ 14,4 mil'})()")
+    return all(x is True for x in (a, b, c, d)) or [a, b, c, d]
+
+
+@teste("cap. 5: manual carrega o exemplo, monta o mapa e gera relatório")
+def t5_manual(ws, base):
+    ir(ws, "m-manual")
+    ws.js("document.querySelector('#movim [data-acao=\"exemplo\"]').click()")
+    time.sleep(0.3)
+    ok1 = ws.js("(function(){var m=MOV.mapa();return m.length===3&&m[0].quad==='janela'&&m[1].quad==='evite'&&m[2].quad==='limitado'&&m[0].lag===0.875&&m[0].dura===0.125&&m[1].dura===1})()")
+    ws.js("document.querySelector('#movim button[data-ir=\"5\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var k=document.querySelector('#movim [data-mapa]');return !!k&&k.querySelectorAll('.mv-janela li').length===1&&k.querySelectorAll('.mv-evite li').length===1&&k.querySelectorAll('.mv-limitado li').length===1&&k.querySelectorAll('.mv-troca li').length===0&&document.querySelector('#k-esc').value==='0'})()")
+    ws.js("document.querySelector('#movim button[data-ir=\"8\"]').click()")
+    time.sleep(0.3)
+    ok3 = ws.js("(function(){var r=document.querySelector('#movim .relatorio');return !!r&&/Seção de padaria/.test(r.textContent)&&/Jogadas em estudo/.test(r.textContent)&&/Janela de oportunidade/.test(r.textContent)&&/Jogada escolhida/.test(r.textContent)&&/Compromisso/.test(r.textContent)&&/56%/.test(r.textContent)})()")
+    ok4 = ws.js("/^# Plano de movimento/.test(MOV.relatorioTexto()) && /\\| Jogada \\|/.test(MOV.relatorioTexto())")
+    if ok1 is True and ok2 is True and ok3 is True and ok4 is True:
+        return True
+    return [ok1, ok2, ok3, ok4]
+
+
+@teste("cap. 5: jogadas aceitam item novo, escapam o texto e removem")
+def t5_jogadas(ws, base):
+    ws.js("document.querySelector('#movim button[data-ir=\"2\"]').click()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('#movim [data-acao=\"add-jogada\"]').click()")
+    time.sleep(0.3)
+    ws.js("(function(){var ins=document.querySelectorAll('#movim .mov-linha .det-t > input');var i=ins[ins.length-1];i.value='<img src=x onerror=\"window.__xss5=1\">Abrir aos domingos';i.dispatchEvent(new Event('input',{bubbles:true}));"
+          "var n=ins.length-1,s=document.querySelector('#k-jt'+n);s.value='naoamea1';s.dispatchEvent(new Event('change',{bubbles:true}))})()")
+    time.sleep(0.6)
+    ok1 = ws.js("(function(){var bd=JSON.parse(localStorage.getItem('ec_v1::movimentos'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;var j=d.jogadas[3];return d.jogadas.length===4&&/Abrir aos domingos/.test(j.nome)&&j.tipo==='naoamea1'})()")
+    ws.js("document.querySelector('#movim button[data-ir=\"8\"]').click()")
+    time.sleep(0.3)
+    ok2 = ws.js("(function(){var r=document.querySelector('#movim .relatorio');return !window.__xss5&&r.querySelector('img')===null&&/Abrir aos domingos/.test(r.textContent)&&/melhora os rivais mesmo que não sigam/.test(r.textContent)})()")
+    ws.js("document.querySelector('#movim button[data-ir=\"2\"]').click()")
+    time.sleep(0.3)
+    ws.js("(function(){var d=document.querySelectorAll('#movim [data-acao=\"del-jogada\"]');d[0].click()})()")
+    time.sleep(0.3)
+    ok3 = ws.js("(function(){var bd=JSON.parse(localStorage.getItem('ec_v1::movimentos'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;return MOV.mapa().length===3&&document.querySelectorAll('#movim .mov-linha').length===3&&d.mapa.escolhida===''})()")
+    if ok1 is True and ok2 is True and ok3 is True:
+        return True
+    return [ok1, ok2, ok3]
+
+
+@teste("cap. 5: importa o ponto de partida da leitura de sinais do cap. 4")
+def t5_importar(ws, base):
+    ws.js("window.prompt=function(){return 'Plano importado'}; document.querySelector('#movim [data-acao=\"novo\"]').click()")
+    time.sleep(0.3)
+    ws.js("document.querySelector('#movim button[data-ir=\"0\"]').click()")
+    time.sleep(0.3)
+    ok = ws.js("(function(){var s=document.querySelector('#k-imp');if(!s)return 'sem select';var o=[].filter.call(s.options,function(o){return /Seção de padaria/.test(o.textContent)})[0];if(!o)return 'sem leitura do cap. 4';s.value=o.value;"
+               "document.querySelector('#movim [data-acao=\"importar\"]').click();var bd=JSON.parse(localStorage.getItem('ec_v1::movimentos'));var d=bd.lista.filter(function(x){return x.id===bd.atual})[0].dados;"
+               "return d.origem===o.value&&/Padaria/.test(d.empresa)&&/Seção de padaria/.test(d.concorrente)&&/pão francês/.test(d.base.botoes)&&/confirmam a linha de base/.test(d.sinais)&&/Resposta já definida/.test(d.sinais)})()")
+    return ok
+
+
+@teste("cap. 5: impressão do relatório mostra só o relatório")
+def t5_imprimir(ws, base):
+    ws.js("document.querySelector('#movim button[data-ir=\"8\"]').click()")
+    time.sleep(0.3)
+    ws.cmd("Emulation.setEmulatedMedia", media="print")
+    ws.js("document.body.classList.add('imprimir-relatorio')")
+    ok = ws.js("(function(){var rel=document.querySelector('#movim .relatorio'),lead=document.querySelector('#m-manual .lead'),bar=document.querySelector('#movim .diag-barra'),cab=document.querySelector('#movim .dp-cab');"
+               "return !!rel&&rel.offsetHeight>50&&lead.offsetHeight===0&&bar.offsetHeight===0&&cab.offsetHeight===0})()")
+    ws.js("document.body.classList.remove('imprimir-relatorio')")
+    ws.cmd("Emulation.setEmulatedMedia", media="")
+    return ok
+
+
+@teste("cap. 5: página inicial mostra o progresso do cap. 5 e os planos")
+def t5_hub(ws, base):
+    abrir(ws, base, CAP5)
+    ir(ws, "m-mapa")
+    ws.js("document.querySelector('[data-concluir=\"m-mapa\"]').click()")
+    time.sleep(0.4)
+    abrir(ws, base, "/index.html")
+    return ws.js("/1 de 12/.test(document.querySelector('[data-hub-cap=\"cap05\"] [data-hub-txt]').textContent) && /planos de movimento/.test(document.querySelector('[data-hub-mov]').textContent) && !!document.querySelector('a.cap.ativo[href=\"capitulos/cap-05.html\"]')")
+
+
+@teste("cap. 5: sem rolagem horizontal em 520px")
+def t5_largura(ws, base):
+    abrir(ws, base, CAP5, 520, 1600)
+    res = []
+    for h in ["", "m-dilema", "m-instabilidade", "m-cooperativos", "m-ameacas", "m-defesa", "m-compromisso", "m-focais", "m-atualizacoes", "m-casos", "m-manual", "m-consulta"]:
+        ir(ws, h)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    for passo in (1, 2, 3, 5, 8):
+        ws.js("document.querySelector('#movim button[data-ir=\"%d\"]').click()" % passo)
+        time.sleep(0.3)
+        res.append(ws.js("document.documentElement.scrollWidth <= innerWidth"))
+    return all(res) or res
+
+
 def main():
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     capturar = modo in ("capturas", "so-capturas")
@@ -876,7 +1051,7 @@ def main():
     site = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA_SITE), "--bind", "127.0.0.1"],
                             cwd=servido, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # Aquece o servidor
-    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), CAP3.lstrip("/"), CAP4.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js", "assets/js/concorrentes.js", "assets/js/sinais.js"):
+    for arq in ("index.html", CAP.lstrip("/"), CAP2.lstrip("/"), CAP3.lstrip("/"), CAP4.lstrip("/"), CAP5.lstrip("/"), "assets/css/guia.css", "assets/js/guia.js", "assets/js/diagnostico.js", "assets/js/estrategia.js", "assets/js/concorrentes.js", "assets/js/sinais.js", "assets/js/movimentos.js"):
         for _ in range(3):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{PORTA_SITE}/{arq}", timeout=90).read()
@@ -977,6 +1152,23 @@ def main():
                 for passo, nome in ((2, "registro"), (5, "mapa"), (8, "relatorio")):
                     ws.js("document.querySelector('#sinais .diag-passos button[data-ir=\"%d\"]').click();"
                           "window.scrollTo(0, document.getElementById('sinais').getBoundingClientRect().top + scrollY - 70)" % passo)
+                    time.sleep(0.6)
+                    png = ws.captura(w, h)
+                    (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))
+            # plano de movimento preenchido com o exemplo: jogadas, mapa e relatório
+            for w, h, pre in ((1366, 1900, "c5-mov"), (520, 2600, "m-c5-mov")):
+                abrir(ws, base, CAP5, w, h)
+                ws.js("EC.abrir('m-manual')")
+                time.sleep(0.4)
+                if not ws.js("[].some.call(document.querySelectorAll('#mov-sel option'),function(o){return /Seção de padaria/.test(o.textContent)})"):
+                    ws.js("document.querySelector('#movim [data-acao=\"exemplo\"]').click()")
+                    time.sleep(0.4)
+                else:
+                    ws.js("(function(){var s=document.querySelector('#mov-sel');var o=[].filter.call(s.options,function(o){return /Seção de padaria/.test(o.textContent)})[0];s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))})()")
+                    time.sleep(0.4)
+                for passo, nome in ((3, "demora"), (5, "mapa"), (8, "relatorio")):
+                    ws.js("document.querySelector('#movim .diag-passos button[data-ir=\"%d\"]').click();"
+                          "window.scrollTo(0, document.getElementById('movim').getBoundingClientRect().top + scrollY - 70)" % passo)
                     time.sleep(0.6)
                     png = ws.captura(w, h)
                     (saida / f"{pre}-{nome}.png").write_bytes(base64.b64decode(png))

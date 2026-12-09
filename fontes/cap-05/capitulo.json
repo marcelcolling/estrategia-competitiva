@@ -1,0 +1,9 @@
+{
+  "id": "cap05",
+  "versao": "6",
+  "rotulo": "Capítulo 5",
+  "titulo": "Movimentos competitivos",
+  "titulo_aba": "Cap. 5 · Movimentos competitivos · Guia de leitura de Estratégia Competitiva",
+  "descricao": "Guia de leitura do Capítulo 5 de Competitive Strategy (Michael E. Porter, 1980): o dilema do oligopólio, a instabilidade da indústria, jogadas cooperativas e ameaçadoras, a demora da retaliação, a defesa, o compromisso, a confiança, os pontos focais e o uso da informação, com simuladores e um manual para planejar uma jogada real.",
+  "scripts": ["movimentos.js"]
+}

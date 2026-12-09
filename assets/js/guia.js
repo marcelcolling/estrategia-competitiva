@@ -593,6 +593,61 @@
           else if (dano > GAN + 0.005) vered('ruim', 'O ataque no Sul deixa de compensar para o Aurora (dano de ' + mi(dano) + ' contra ganho de ' + mi(GAN) + '), mas a resposta sai cara: o Serra gasta ' + mi(cs) + ' para impor esse dano. Sem assimetria de participações, o contra-ataque perde a vantagem.');
           else vered('neutro', 'Um aviso, não uma punição: o dano que o Serra consegue impor (' + mi(dano) + ') não passa dos ' + mi(GAN) + ' que o Aurora ganha no Sul. O recado é que o Serra pode subir a aposta se o ataque continuar (p. 85).');
           out('vered2', s > 0 && cs > 0 ? 'Cada R$ 1 que o Serra gasta revidando impõe ' + rs(dano / cs, 2) + ' de dano ao Aurora.' + (gz > h ? ' (Os pontos tomados foram limitados à participação do Aurora.)' : '') : '');
+        } else if (tipo === 'dilema') {
+          // cap. 5: Plastisul mantém ou corta o preço? (resultados anuais em R$ milhões)
+          var nn = v('n'), co = v('c'), tt = v('t'), ww = v('w');
+          var miI = function (x) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x)) + ' mi'; };
+          out('n', fmt(nn) + (nn === 1 ? ' ano' : ' anos')); out('c', miI(co)); out('t', miI(tt)); out('w', miI(ww));
+          out('m-mm', miI(co)); out('m-mc', miI(ww - 1)); out('m-cm', miI(tt)); out('m-cc', miI(ww));
+          var coop = nn * co, corte = tt + (nn - 1) * ww;
+          out('coop', miI(coop)); out('corte', miI(corte)); out('cn', fmt(nn)); out('w1', fmt(nn - 1));
+          var mxd = Math.max(Math.abs(coop), Math.abs(corte), 0.1);
+          larg('[data-barra="coop"]', 100 * Math.max(0, coop) / mxd); larg('[data-barra="corte"]', 100 * Math.max(0, corte) / mxd);
+          var limd = co > ww ? (tt - ww) / (co - ww) : null;
+          out('lim', limd == null ? 'qualquer horizonte: com esses números, a guerra rende tanto quanto manter' :
+            (limd <= 1 ? '1 ano: com esses números, cortar não rende mais nem numa rodada só' : fmt(limd, 1) + (limd < 2 ? ' ano' : ' anos')));
+          if (coop > corte) vered('bom', 'Manter o preço compensa: ' + miI(coop) + ' em ' + fmt(nn) + (nn === 1 ? ' ano' : ' anos') + ', contra ' + miI(corte) + ' se cortar agora.');
+          else if (corte > coop) vered('ruim', 'Cortar o preço compensa: ' + miI(corte) + ' em ' + fmt(nn) + (nn === 1 ? ' ano' : ' anos') + ', contra ' + miI(coop) + ' se mantiver. E a Injeplast faz a mesma conta.');
+          else vered('neutro', 'Empate: manter ou cortar rende ' + miI(coop) + ' no horizonte.');
+          out('vered2', co > ww ? 'Cada ano a mais de convivência soma ' + miI(co - ww) + ' a favor de manter o preço: é a diferença entre o resultado cooperativo e o da guerra.' :
+            'Se a guerra rende tanto quanto manter o preço, a retaliação não pune ninguém, e nada segura o corte.');
+        } else if (tipo === 'defasagem') {
+          // cap. 5: programa de migração da Vértice Saúde, 36 meses (R$ mil por mês)
+          var ll = v('l'), gg = v('g'), rr = v('r');
+          var kmil = function (x) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x)) + ' mil'; };
+          var meses = function (x, d) { return fmt(x, d || 0) + (x >= 2 || x === 0 ? ' meses' : ' mês'); };
+          out('l', meses(ll)); out('g', kmil(gg)); out('r', kmil(rr)); out('l2', fmt(36 - ll));
+          var antes = ll * gg, depois = (36 - ll) * rr, total = antes + depois;
+          out('antes', kmil(antes)); out('depois', kmil(depois)); out('total', kmil(total));
+          var mxa = Math.max(Math.abs(antes), Math.abs(depois), Math.abs(total), 1);
+          larg('[data-barra="antes"]', 100 * Math.abs(antes) / mxa); larg('[data-barra="depois"]', 100 * Math.abs(depois) / mxa); larg('[data-barra="total"]', 100 * Math.abs(total) / mxa);
+          $$('[data-barra="depois"]', w).forEach(function (b) { b.className = depois < 0 ? 'cor-b' : 'cor-c'; });
+          $$('[data-barra="total"]', w).forEach(function (b) { b.className = total < 0 ? 'cor-b' : 'cor-a'; });
+          if (rr >= 0) out('lstar', gg > 0 || rr > 0 ? '0 mês: com uma resposta branda, qualquer demora compensa' : '36 meses: sem ganho nenhum, o programa não compensa');
+          else if (gg <= 0) out('lstar', '36 meses: sem ganho antes da resposta, o programa nunca compensa');
+          else { var ls = -36 * rr / (gg - rr); out('lstar', meses(ls, 1)); }
+          if (total > 0) vered('bom', 'O ataque compensa: em 36 meses, o programa rende ' + kmil(total) + '.');
+          else if (total < 0) vered('ruim', 'A retaliação deixa a Vértice pior do que começou: o programa perde ' + kmil(-total) + ' em 36 meses.');
+          else vered('neutro', 'Empate: em 36 meses, o programa não ganha nem perde.');
+          out('vered2', 'Com essa dureza, cada mês a mais de demora vale ' + kmil(gg - rr) + ' para a Vértice' + (rr < 0 ? ': o ganho do mês mais a perda que ela deixa de ter.' : '.'));
+        } else if (tipo === 'base') {
+          // cap. 5: a Bom Grão nega a base à franquia de confeitaria (R$ mil)
+          var mm = v('m'), hh = v('h'), gb = v('g'), dd = v('d'), JOGO = 288;
+          var kmilB = function (x) { return (x < 0 ? '−' : '') + 'R$ ' + fmt(Math.abs(x)) + ' mil'; };
+          var g2 = gb * (1 - dd / 100), fh = Math.min(mm, g2 * hh), custo = 0.25 * dd * hh, tm = g2 > 0 ? mm / g2 : Infinity;
+          var dmin = Math.max(0, 1 - mm / (gb * hh)), bate = g2 * hh >= mm - 1e-9;
+          out('m', kmilB(mm)); out('h', fmt(hh) + ' meses'); out('g', mil(gb) + ' por mês'); out('d', fmt(dd) + '%'); out('dr', fmt(100 - dd) + '%');
+          out('g2', mil(g2) + ' por mês'); out('fh', mil(fh)); out('custo', kmilB(custo)); out('jogo', kmilB(JOGO));
+          out('tm', tm === Infinity ? 'nunca' : fmt(tm, 1) + (tm < 2 ? ' mês' : ' meses')); out('dmin', fmt(dmin * 100) + '%');
+          var mxf = Math.max(mm, fh, 1), mxc = Math.max(custo, JOGO, 1);
+          larg('[data-barra="fh"]', 100 * fh / mxf); larg('[data-barra="meta"]', 100 * mm / mxf);
+          larg('[data-barra="custo"]', 100 * custo / mxc); larg('[data-barra="jogo"]', 100 * JOGO / mxc);
+          if (bate && dd === 0) vered('ruim', 'Sem reação, a franquia bate a meta em ' + fmt(tm, 1) + ' meses e tende a ficar. A Bom Grão perde R$ 8 mil de margem por mês.');
+          else if (bate) vered('ruim', 'A franquia bate a meta em ' + fmt(tm, 1) + ' meses e tende a ficar: a defesa custou ' + kmilB(custo) + ' sem mudar a decisão dela.');
+          else if (custo < JOGO) vered('bom', 'A franquia fica abaixo da meta no prazo (' + mil(fh) + ' contra ' + kmilB(mm) + ') e é provável que recue. A defesa custa ' + kmilB(custo) + ', menos que os ' + kmilB(JOGO) + ' em jogo.');
+          else vered('neutro', 'A franquia fica abaixo da meta no prazo e é provável que recue, mas a defesa custa ' + kmilB(custo) + ', tanto ou mais que os ' + kmilB(JOGO) + ' que ela protege.');
+          out('vered2', dmin === 0 ? 'Mesmo sem reação, a franquia não bateria a meta no prazo: a defesa não seria necessária.' :
+            'O freio mínimo para a franquia não bater a meta no prazo é de ' + fmt(dmin * 100) + '%.' + (!bate && dd > 0 ? ' Acima dele, cada ponto a mais só aumenta o custo.' : ''));
         }
       }
       // cenários comentados: posicionam os controles e explicam o que observar
@@ -686,6 +741,8 @@
     if (cn) cn.textContent = conc && conc.lista && conc.lista.length ? (conc.lista.length + (conc.lista.length > 1 ? ' análises de concorrentes salvas' : ' análise de concorrente salva')) : 'Nenhuma análise de concorrente salva ainda';
     var sin = EC.ler('sinais', null), sn = $('[data-hub-sin]');
     if (sn) sn.textContent = sin && sin.lista && sin.lista.length ? (sin.lista.length + (sin.lista.length > 1 ? ' leituras de sinais salvas' : ' leitura de sinais salva')) : 'Nenhuma leitura de sinais salva ainda';
+    var mov = EC.ler('movimentos', null), mv = $('[data-hub-mov]');
+    if (mv) mv.textContent = mov && mov.lista && mov.lista.length ? (mov.lista.length + (mov.lista.length > 1 ? ' planos de movimento salvos' : ' plano de movimento salvo')) : 'Nenhum plano de movimento salvo ainda';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
